@@ -1,0 +1,13 @@
+{
+  "version": "phase-0",
+  "status": "待生图替换",
+  "canvas": {"width": 1600, "height": 900, "origin": "top-left"},
+  "scenes": [
+    {"scene_id":"home","district":"residential","spots":[{"id":"home.bedroom","zone":"bedroom","x":0.5,"y":0.55,"capacity":3}]},
+    {"scene_id":"school","district":"campus","spots":[{"id":"school.classroom","zone":"classroom","x":0.45,"y":0.42,"capacity":12},{"id":"school.courtyard","zone":"courtyard","x":0.7,"y":0.7,"capacity":20}]},
+    {"scene_id":"company","district":"commercial","spots":[{"id":"company.office","zone":"office","x":0.5,"y":0.45,"capacity":20}]},
+    {"scene_id":"gym","district":"commercial","spots":[{"id":"gym.treadmill","zone":"cardio","x":0.35,"y":0.55,"capacity":8},{"id":"gym.strength","zone":"strength","x":0.7,"y":0.55,"capacity":8}]},
+    {"scene_id":"bar","district":"commercial","spots":[{"id":"bar.counter","zone":"counter","x":0.5,"y":0.58,"capacity":8},{"id":"bar.booth","zone":"booth","x":0.72,"y":0.65,"capacity":6}]},
+    {"scene_id":"hospital","district":"medical","spots":[{"id":"hospital.clinic","zone":"clinic","x":0.45,"y":0.42,"capacity":8},{"id":"hospital.ward","zone":"ward","x":0.7,"y":0.55,"capacity":10}]}
+  ]
+}

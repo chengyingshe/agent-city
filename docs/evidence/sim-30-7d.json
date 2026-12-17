@@ -1,0 +1,24 @@
+{
+  "events": 49543,
+  "fallbacks": 0,
+  "needs": {
+    "energy_mean": 0,
+    "energy_min": 0
+  },
+  "sample_count": 2016,
+  "seed": 20261217,
+  "stuck_agents": [],
+  "tick_p50": 0.000132,
+  "tick_p95": 0.000292,
+  "tick_p99": 0.000477,
+  "ticks": 2016,
+  "trajectory_hash": "a37cdde3c15bc7f7ae3e0d29f66a396e5ac1c5d600b8fa4b2394d256083d9ee9",
+  "visits_by_place": {
+    "bar": 13,
+    "company": 18,
+    "gym": 13,
+    "home": 49471,
+    "hospital": 16,
+    "school": 12
+  }
+}
