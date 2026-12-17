@@ -1,0 +1,22 @@
+✔ src/observer.test.js (24.750334ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 28.669542
+
+> agent-city-frontend@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 5 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 0.50 kB │ gzip: 0.34 kB
+dist/assets/index-g8gjZPmP.css  3.49 kB │ gzip: 1.44 kB
+dist/assets/index-dbTz9GXi.js   7.19 kB │ gzip: 3.68 kB
+✓ built in 40ms

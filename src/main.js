@@ -1,76 +1,104 @@
 import './style.css';
+import { escapeHTML as esc, time, group, readCity, nextDay } from './observer.js';
 
-const places = [
-  { id: 'home', name: '社区住宅', kind: 'HOME', color: '#78b7a7', icon: '⌂', people: 10, desc: '10 个家庭点位，居民在此恢复精力' },
-  { id: 'school', name: '青禾学校', kind: 'SCHOOL', color: '#d8a95b', icon: '▦', people: 6, desc: '教室与操场，早班居民的第一站' },
-  { id: 'company', name: '星河科技', kind: 'WORK', color: '#829be8', icon: '▥', people: 5, desc: '办公楼，工作日 09:00–18:00 活跃' },
-  { id: 'gym', name: '跃动健身房', kind: 'LEISURE', color: '#e18475', icon: '✦', people: 3, desc: '跑步机区与团课区' },
-  { id: 'bar', name: '晚风酒吧', kind: 'SOCIAL', color: '#b58ae0', icon: '◒', people: 4, desc: '夜间社交热点，冷却 60 分钟' },
-  { id: 'hospital', name: '仁心医院', kind: 'MEDICAL', color: '#6bb9c4', icon: '+', people: 2, desc: '门诊与候诊区，首日有确定性病患事件' }
-];
+const names = { home:'社区住宅',school:'青禾学校',company:'星河公司',gym:'跃动健身房',bar:'晚风酒吧',hospital:'仁心医院',factory:'工厂',cafe:'咖啡馆',park:'公园',supermarket:'超市',library:'图书馆',station:'车站' };
+const needs = {energy:'精力',hunger:'饥饿',fun:'娱乐',social:'社交',health:'健康',money:'资金'};
+const labels = { sleep:'睡眠', eat:'用餐', work:'工作', study:'学习', care:'就诊', exercise:'锻炼', social:'社交', commute:'通勤', visit:'到访', encounter:'相遇', chat:'交谈', queue:'排队', cognition_fallback:'认知降级' };
+const label = value => esc(labels[value] ?? value);
+const $ = id => document.getElementById(id);
+let city, journal, places, selected, resident, running=false, speed=1, busy=false;
+document.title='Agent City · 城市观察台';
+$('app').innerHTML=`
+<header><h1><i>AC</i> 城市观察台</h1><span id="status" role="status">连接中…</span></header>
+<div class="controls"><strong id="clock">--:--</strong><span id="stamp"></span><div>
+<button id="play">▶ 运行</button><button id="step">单步</button><button id="speed">1×</button><button id="skip">跳到次日</button></div></div>
+<main hidden id="dashboard"><section><h2>城市总览 <small id="summary"></small></h2>
+<div id="scenes"></div><article><h2 id="sceneTitle"></h2><div id="map"><div id="spots"></div></div><div id="queue"></div></article>
+<article><h2>事件流 <small>最新优先</small></h2><div class="scroll" id="events"></div></article></section>
+<aside><article><h2>居民面板</h2><select aria-label="选择居民" id="residents"></select><div id="profile"></div></article>
+<article><h2>认知与成本</h2><div id="metrics"></div></article>
+<article><h2>邀请传播链</h2><div class="scroll" id="chains"></div></article></aside></main>`;
 
-const residents = [];
-const events = [];
-
-const state = { minute: 8 * 60 + 35, running: false, speed: 1, selectedPlace: 'company', selectedResident: null };
-
-async function refreshSnapshot() {
-  try {
-    const response = await fetch('/snapshot');
-    if (!response.ok) throw new Error(`snapshot ${response.status}`);
-    const snapshot = await response.json();
-    state.snapshot = snapshot;
-    state.minute = snapshot.clock.minute;
-    const liveResidents = snapshot.agents.slice(0, 6).map(agent => [agent.name, agent.persona.occupation, agent.place, agent.needs.energy, 100 - agent.needs.hunger, agent.needs.social, agent.needs.fun]);
-    residents.splice(0, residents.length, ...liveResidents);
-    renderStats(); renderResidents(); renderEvents(); renderClock();
-  } catch (error) {
-    document.querySelector('#run-state').textContent = `API 未连接 · ${error.message}`;
-  }
+function scene() {
+  const place=places[selected];
+  $('sceneTitle').innerHTML=`${esc(names[selected] || selected)} · ${place.people.length} 人 <small>点位示意 / 待生图替换</small>`;
+  $('spots').innerHTML=place.spots.map(s=>`<span style="left:${100*s.x}%;top:${100*s.y}%" title="${esc(s.id)}">${s.people.length}/${s.capacity}</span>`).join('');
+  const present = new Set();
+  for(const spot of place.spots) spot.people.forEach((agent,index)=>{
+    const key='avatar-'+agent.id;
+    present.add(key);
+    let pin=$(key);
+    if(!pin){
+      pin=document.createElement('button');
+      pin.className='avatar'; pin.id=key; pin.dataset.agent=agent.id;
+      pin.textContent=agent.id; pin.title=agent.name;
+      $('map').append(pin);
+    }
+    const columns=Math.ceil(Math.sqrt(spot.people.length));
+    const x=(index%columns-(columns-1)/2)*22;
+    const y=Math.floor(index/columns)*22;
+    pin.style.left=`clamp(12px,calc(${spot.x*100}% + ${x}px),100% - 12px)`;
+    pin.style.top=`clamp(12px,calc(${spot.y*100}% + ${y}px),100% - 12px)`;
+    pin.classList.toggle('active',agent.id===resident);
+  });
+  for(const pin of document.querySelectorAll('.avatar')) if(!present.has(pin.id)) pin.remove();
+  $('queue').innerHTML=`排队 ${place.queue.length} 人 `+place.queue.map(a=>`<button data-agent="${esc(a.id)}">${esc(a.name)}</button>`).join('');
 }
-
-const app = document.querySelector('#app');
-app.innerHTML = `
-  <div class="shell">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">AC</div><div><strong>AGENT CITY</strong><span>城市观察台 / PHASE 0</span></div></div>
-      <div class="top-meta"><span class="live-dot"></span><span>SIMULATION ONLINE</span><span class="divider"></span><span>SEED 20261217</span></div>
-    </header>
-    <main class="workspace">
-      <section class="hero-row">
-        <div><p class="eyebrow">CITY OVERVIEW · DAY 01 / 07</p><h1>一座正在醒来的城市</h1><p class="lede">观察居民如何在空间、需求与关系之间做出下一步选择。</p></div>
-        <div class="clock-card"><span class="clock-label">WORLD CLOCK</span><strong id="clock">08:35</strong><span id="phase">早晨 · 工作日</span></div>
-      </section>
-      <section class="stats-row" id="stats"></section>
-      <section class="content-grid">
-        <div class="main-column">
-          <div class="section-heading"><div><p class="eyebrow">OBSERVATORY</p><h2>六个场景</h2></div><span class="muted">资产状态：<b class="asset-status">待生图替换</b></span></div>
-          <div class="scene-grid" id="scenes"></div>
-          <div class="section-heading event-heading"><div><p class="eyebrow">EVENT JOURNAL</p><h2>事件流</h2></div><button class="ghost-btn" id="clear-events">清除筛选</button></div>
-          <div class="event-list" id="events"></div>
-        </div>
-        <aside class="side-column">
-          <div class="panel"><div class="panel-title"><div><p class="eyebrow">RESIDENTS</p><h2>居民面板</h2></div><span class="count-badge">30 TOTAL</span></div><div class="resident-list" id="residents"></div><button class="wide-btn">查看全部居民 <span>→</span></button></div>
-          <div class="panel control-panel"><div class="panel-title"><div><p class="eyebrow">TIME CONTROL</p><h2>时间控制</h2></div><span class="pause-state" id="run-state">已暂停</span></div><div class="timeline"><div class="timeline-line"><i></i><i></i><i></i><i></i><i></i></div><div class="timeline-labels"><span>06:00</span><span>12:00</span><span>18:00</span><span>00:00</span></div></div><div class="time-actions"><button class="play-btn" id="play">▶ <span>推进模拟</span></button><button class="speed-btn active" data-speed="1">1×</button><button class="speed-btn" data-speed="10">10×</button><button class="skip-btn" id="skip">跳到下一天</button></div></div>
-        </aside>
-      </section>
-    </main>
-    <footer><span>AGENT CITY / OBSERVABILITY CONSOLE</span><span>所有场景均为可替换 CSS 占位 · <b>待生图替换</b></span></footer>
-  </div>`;
-
-function fmtTime(minutes) { const m = ((minutes % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
-function renderStats() { document.querySelector('#stats').innerHTML = [['居民在线', '30', '全体正常运行'], ['活跃场景', '6 / 6', '均有非零到访'], ['当前 Tick', String(Math.floor(state.minute / 5)).padStart(3, '0'), '5 分钟 / tick'], ['轨迹一致性', '100%', '确定性 seed']].map(([a,b,c]) => `<div class="stat"><span>${a}</span><strong>${b}</strong><small>${c}</small></div>`).join(''); }
-function renderScenes() { document.querySelector('#scenes').innerHTML = places.map(p => `<button class="scene-card ${state.selectedPlace === p.id ? 'selected' : ''}" data-place="${p.id}" style="--scene-color:${p.color}"><div class="scene-art art-${p.id}"><span class="asset-placeholder">待生图替换</span><span class="scene-icon">${p.icon}</span><span class="scene-people">${p.people} 人</span></div><div class="scene-info"><div><span class="scene-kind">${p.kind}</span><h3>${p.name}</h3></div><span class="arrow">↗</span><p>${p.desc}</p></div></button>`).join('');
-  document.querySelectorAll('[data-place]').forEach(el => el.addEventListener('click', () => { state.selectedPlace = el.dataset.place; renderScenes(); })); }
-function renderResidents() { document.querySelector('#residents').innerHTML = residents.map(([name,job,place,e,h,s,f],i) => `<button class="resident" data-resident="${name}"><span class="avatar" style="--avatar:${places.find(p=>p.id===place).color}">${name.slice(0,1)}</span><span class="resident-main"><strong>${name}</strong><small>${job} · ${places.find(p=>p.id===place).name}</small><span class="need-bar"><i style="width:${Math.round((e+h+s+f)/4)}%"></i></span></span><span class="resident-arrow">›</span></button>`).join(''); }
-function renderEvents() { document.querySelector('#events').innerHTML = events.map(([time,type,text,who]) => `<div class="event"><span class="event-time">${time}</span><span class="event-type ${type}">${type}</span><span class="event-text">${text}</span><span class="event-who">${who}</span></div>`).join(''); }
-function renderClock() { document.querySelector('#clock').textContent = fmtTime(state.minute); document.querySelector('#phase').textContent = state.minute < 720 ? '早晨 · 工作日' : state.minute < 1080 ? '下午 · 工作日' : '夜间 · 社交时段'; document.querySelector('.timeline-line i:first-child').style.setProperty('--progress', `${((state.minute - 360) / 1080) * 100}%`); }
-renderStats(); renderScenes(); renderResidents(); renderEvents(); renderClock();
-refreshSnapshot();
-setInterval(refreshSnapshot, 5000);
-
-document.querySelector('#play').addEventListener('click', () => { state.running = !state.running; document.querySelector('#run-state').textContent = state.running ? '运行中' : '已暂停'; document.querySelector('#play').innerHTML = state.running ? 'Ⅱ <span>暂停模拟</span>' : '▶ <span>推进模拟</span>'; });
-document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => { state.speed = Number(btn.dataset.speed); document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn)); }));
-document.querySelector('#skip').addEventListener('click', () => { state.minute = 360; renderClock(); });
-document.querySelector('#clear-events').addEventListener('click', () => { document.querySelector('#events').innerHTML = '<div class="empty">事件筛选已清除，等待下一条事件…</div>'; });
-setInterval(() => { if (state.running) { state.minute += 5 * state.speed; renderClock(); } }, 1000);
+function profile() {
+  const a=city.agents.find(a=>a.id===resident);
+  if(!a) return;
+  $('residents').value=a.id;
+  $('profile').innerHTML=`<p>${esc(a.persona.occupation)} · ${esc(a.persona.age)} 岁</p>
+  <button data-place="${esc(a.place)}">${esc(names[a.place] || a.place)} ↗</button> ${a.spot?label(a.currently):'排队'}
+  ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
+  <details ${$('profile').querySelector('details')?.open?'open':''}><summary>日程安排</summary>${a.schedule.map(s=>`<p>${time(s.start)} – ${time(s.end)}　${label(s.activity)} · ${esc(names[s.place]||s.place)}</p>`).join('')}</details>`;
+}
+function render() {
+  const {agents,clock,metrics:m}=city;
+  places=group(city);
+  if(!places[selected]) selected=agents[0]?.place || Object.keys(places)[0];
+  resident ??= agents[0]?.id;
+  $('dashboard').hidden=false;
+  $('clock').textContent=time(clock.minute);
+  $('stamp').textContent=`第 ${1+Math.floor(clock.tick/288)} 天 · Tick ${clock.tick} · Seed ${city.seed}`;
+  $('summary').textContent=`${agents.length} 人 / ${Object.keys(places).length} 场景 · 热度按人数与容量之比`;
+  $('scenes').innerHTML=Object.entries(places).map(([id,p])=>{
+    const heat=Math.round(100*p.people.length/p.capacity);
+    return `<button class="scene-card ${selected===id?'active':''}" data-place="${esc(id)}"><b>${esc(names[id] || id)}</b><small>${heat}%</small><strong>${p.people.length} <small>人</small></strong><div style="width:${Math.min(100,heat)}%"></div></button>`;
+  }).join('');
+  const options=agents.map(a=>`<option value="${esc(a.id)}">#${esc(a.id)}　${esc(a.name)}</option>`).join('');
+  if($('residents').innerHTML!==options) $('residents').innerHTML=options;
+  profile(); scene();
+  $('metrics').innerHTML=[['L1 批次',m.batches],['降级次数',m.fallbacks],['L2 对话',m.dialogues],['成本单位',m.cost_units]].map(([k,v])=>`<div>${k}<strong>${esc(v)}</strong></div>`).join('');
+  $('chains').innerHTML=m.chains.slice().reverse().map(c=>`<div class="row">T${esc(c.tick)} <b>#${esc(c.from)} → #${esc(c.to)}</b> 第 ${esc(c.depth)} 层</div>`).join('') || '暂无邀请传播';
+  $('events').innerHTML=journal.slice().reverse().map(e=>`<details><summary>T${esc(e.tick)}　${label(e.type)}　${e.agent_id!=null?'#'+esc(e.agent_id):''} ${esc(names[e.place] || e.place || '')}</summary><code>${esc(JSON.stringify(e))}</code></details>`).join('') || '暂无事件';
+}
+function controls(){
+  $('play').textContent=running?'Ⅱ 暂停':'▶ 运行';
+  $('play').disabled=!city;
+  $('step').disabled=$('skip').disabled=busy||running||!city;
+}
+async function refresh(ticks=0) {
+  if(busy) return;
+  busy=true; controls();
+  try {
+    const data=await readCity(ticks);
+    city=data.snapshot; journal=data.events;
+    render(); $('status').textContent='● 已同步';
+  } catch(error) {
+    running=false; $('status').textContent=`连接异常，自动重试 · ${error.message}`;
+  } finally { busy=false; controls(); }
+}
+$('app').onclick=e=>{
+  const target=e.target.closest('button'); if(!target) return;
+  if(target.dataset.agent){ resident=Number(target.dataset.agent); profile(); scene(); }
+  if(target.dataset.place){ selected=target.dataset.place; render(); }
+};
+$('residents').onchange=e=>{ resident=Number(e.target.value); selected=city.agents.find(a=>a.id===resident).place; render(); };
+$('play').onclick=()=>{ running=!running; controls(); };
+$('step').onclick=()=>refresh(1);
+$('skip').onclick=()=>refresh(nextDay(city.clock.tick));
+$('speed').onclick=()=>{ speed=speed===1?10:1; $('speed').textContent=speed+'×'; };
+refresh();
+setInterval(()=>{ if(running) refresh(speed); },1000);
+setInterval(()=>{ if(!running) refresh(); },4000);
