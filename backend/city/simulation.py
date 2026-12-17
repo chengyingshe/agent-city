@@ -55,7 +55,9 @@ class CitySimulation:
             return h.place, h.spot, h.activity, h.commit_until_tick - self.tick_no
         if urgent or self.tick_no < h.seed_hospital_until_tick:
             return 'hospital', None, 'care', 12
-        for slot in h.schedule:
+        plan = getattr(h, 'next_plan', None)
+        valid = plan and plan['version']==h.plan_version and plan['day']==self.tick_no//288
+        for slot in (plan['slots'] if valid else h.schedule):
             if slot["start"] <= minute < slot["end"]:
                 duration = max(1, (slot["end"] - minute + 4) // 5)
                 if slot["activity"] in ("exercise", "social"): duration = max(6, duration)

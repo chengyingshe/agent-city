@@ -1,0 +1,80 @@
+{
+  "seed": 42,
+  "demo": {
+    "day": 0,
+    "agents": 120,
+    "batches": 4,
+    "calls": 4,
+    "planned": 120,
+    "fallbacks": 0,
+    "reasons": {},
+    "groups": [
+      {
+        "category": "school",
+        "size": 30
+      },
+      {
+        "category": "company",
+        "size": 30
+      },
+      {
+        "category": "company",
+        "size": 30
+      },
+      {
+        "category": "household",
+        "size": 30
+      }
+    ]
+  },
+  "changed": 40,
+  "same_day_repeat": {
+    "day": 0,
+    "agents": 120,
+    "batches": 0,
+    "calls": 0,
+    "planned": 0,
+    "fallbacks": 0,
+    "reasons": {},
+    "groups": []
+  },
+  "fault_injection": {
+    "day": 1,
+    "agents": 120,
+    "batches": 4,
+    "calls": 3,
+    "planned": 0,
+    "fallbacks": 4,
+    "reasons": {
+      "provider": 1,
+      "timeout": 1,
+      "invalid": 1,
+      "budget": 1
+    },
+    "groups": [
+      {
+        "category": "school",
+        "size": 30
+      },
+      {
+        "category": "company",
+        "size": 30
+      },
+      {
+        "category": "company",
+        "size": 30
+      },
+      {
+        "category": "household",
+        "size": 30
+      }
+    ]
+  },
+  "fallback_events": [
+    "provider",
+    "timeout",
+    "invalid",
+    "budget"
+  ],
+  "ticks": 576
+}
