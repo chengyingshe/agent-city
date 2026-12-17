@@ -1,0 +1,420 @@
+{
+  "command": "python3 scripts/probe_dialogue.py",
+  "seed": 42,
+  "agents": 120,
+  "ticks": 288,
+  "provider": "local FaultDemo",
+  "day0": {
+    "day": 0,
+    "daily_segments": 20,
+    "daily_limit": 20,
+    "fallbacks": 6,
+    "audit_events": 23,
+    "completed": 17,
+    "provider_calls": 20
+  },
+  "day1": {
+    "day": 1,
+    "daily_segments": 0,
+    "daily_limit": 20,
+    "fallbacks": 6,
+    "audit_events": 23,
+    "completed": 17,
+    "provider_calls": 20
+  },
+  "l0_hash": "d09f159f01dec2edfb87c7be6361694e4807daad1479c3b449dad83191dc439e",
+  "with_dialogue_hash": "d09f159f01dec2edfb87c7be6361694e4807daad1479c3b449dad83191dc439e",
+  "audit": [
+    {
+      "type": "cognition_fallback",
+      "level": "L2",
+      "tick": 0,
+      "agent_ids": [
+        1,
+        3
+      ],
+      "status": "fallback",
+      "reason": "focus-only",
+      "turns": 1,
+      "fallback": true,
+      "provider_called": false,
+      "prompt_chars": 0,
+      "prompt_limit": 800,
+      "latency_ms": 0.007
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 0,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.13
+    },
+    {
+      "type": "cognition_fallback",
+      "level": "L2",
+      "tick": 0,
+      "agent_ids": [
+        2,
+        1
+      ],
+      "status": "fallback",
+      "reason": "cooldown",
+      "turns": 1,
+      "fallback": true,
+      "provider_called": false,
+      "prompt_chars": 0,
+      "prompt_limit": 800,
+      "latency_ms": 0.019
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 12,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.129
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 24,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.155
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 36,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.126
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 48,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.187
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 60,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.181
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 72,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.148
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 84,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.137
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 96,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.232
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 108,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.252
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 120,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.124
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 132,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.112
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 144,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.101
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 156,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.132
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 168,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.175
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 180,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.23
+    },
+    {
+      "type": "dialogue",
+      "level": "L2",
+      "tick": 192,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "completed",
+      "reason": null,
+      "turns": 2,
+      "fallback": false,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 0.124
+    },
+    {
+      "type": "cognition_fallback",
+      "level": "L2",
+      "tick": 204,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "fallback",
+      "reason": "provider-error",
+      "turns": 1,
+      "fallback": true,
+      "provider_called": true,
+      "prompt_chars": 5,
+      "prompt_limit": 800,
+      "latency_ms": 0.108
+    },
+    {
+      "type": "cognition_fallback",
+      "level": "L2",
+      "tick": 216,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "fallback",
+      "reason": "invalid-response",
+      "turns": 1,
+      "fallback": true,
+      "provider_called": true,
+      "prompt_chars": 7,
+      "prompt_limit": 800,
+      "latency_ms": 0.155
+    },
+    {
+      "type": "cognition_fallback",
+      "level": "L2",
+      "tick": 228,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "fallback",
+      "reason": "timeout",
+      "turns": 1,
+      "fallback": true,
+      "provider_called": true,
+      "prompt_chars": 4,
+      "prompt_limit": 800,
+      "latency_ms": 102.204
+    },
+    {
+      "type": "cognition_fallback",
+      "level": "L2",
+      "tick": 240,
+      "agent_ids": [
+        1,
+        2
+      ],
+      "status": "fallback",
+      "reason": "daily-budget",
+      "turns": 1,
+      "fallback": true,
+      "provider_called": false,
+      "prompt_chars": 0,
+      "prompt_limit": 800,
+      "latency_ms": 0.041
+    }
+  ]
+}
