@@ -17,8 +17,13 @@ def test_same_seed_same_hash():
 def test_llm_off_and_six_scene_visits():
  r=run_probe(30,7,42); assert r["fallbacks"]==0; assert all(r["entries_by_place"][p]>0 for p in ("home","school","company","gym","bar","hospital")); assert all(v > 0 for v in r["dwell_ticks_by_place"].values()); assert not r["stuck_agents"]
  assert set(r["needs"]) == {f"{key}_{stat}" for key in ("energy","hunger","social","fun","money","health") for stat in ("min","mean")}
- assert all(r["needs"][f"{key}_mean"] > 0 for key in ("energy","hunger","social","fun","money","health"))
- assert r["needs"]["energy_mean"] > 0 and r["needs"]["hunger_min"] < 100
+ assert all(30 <= r["needs"][f"{key}_mean"] <= 90 for key in ("energy","hunger","social","fun","money","health"))
+ assert all(r["needs"][f"{key}_min"] >= 5 for key in ("energy","hunger","social","fun","money","health"))
+ assert r["entries_by_place"]["hospital"] <= 60
+ assert r["max_entries_per_agent_per_day"] <= 12
+ assert r["average_dwell_ticks"]["company"] >= 24 and r["average_dwell_ticks"]["school"] >= 24
+ assert all(r["average_dwell_ticks"][p] >= 6 for p in ("home","company","school","gym","bar","hospital"))
+ assert r["queue_observations"] < 1000
 
 def test_capacity_uses_deterministic_spot_selection_and_queue():
  sim=CitySimulation(42,30)

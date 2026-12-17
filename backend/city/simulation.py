@@ -15,6 +15,7 @@ class CitySimulation:
         self.tick_no, self.events, self.trace = 0, [], []
         self.entries_by_place = {p: 0 for p in self.domain.places}
         self.dwell_ticks_by_place = {p: 0 for p in self.domain.places}
+        self._entries_by_agent_day = {}
         self.queue_observations, self._same_spot_ticks, self._last_state = 0, {}, {}
         self._occupancy = {}
         self._loop = asyncio.new_event_loop()
@@ -44,31 +45,42 @@ class CitySimulation:
         return None
 
     def _target(self, h, minute):
-        if h.needs["health"] < 25: return "hospital", "clinic", "care"
+        urgent = h.needs["health"] < 25
+        if urgent or self.tick_no < h.seed_hospital_until_tick:
+            return "hospital", "clinic", "care", max(6, h.seed_hospital_until_tick - self.tick_no)
+        if self.tick_no < h.commit_until_tick:
+            return h.place, h.spot, h.activity, h.commit_until_tick - self.tick_no
         for slot in h.schedule:
-            if slot["start"] <= minute < slot["end"]: return slot["place"], None, slot["activity"]
-        return "home", None, "sleep"
+            if slot["start"] <= minute < slot["end"]:
+                duration = max(1, (slot["end"] - minute + 4) // 5)
+                if slot["activity"] in ("exercise", "social"): duration = max(6, duration)
+                return slot["place"], None, slot["activity"], duration
+        return "home", None, "sleep", 1
 
     def _run_domain_tick(self, ctx):
         started = time.perf_counter(); minute = (self.tick_no * 5) % 1440
         occupancy = {}
         for h in self.humans:
-            place, preferred, activity = self._target(h, minute)
+            place, preferred, activity, duration = self._target(h, minute)
             spot = self.domain.spot(place, preferred, agent_id=h.id, tick=self.tick_no, rng=self._rng, occupied=occupancy)
             key = (place, spot.id)
             if occupancy.get(key, 0) >= spot.capacity:
                 self.queue_observations += 1
                 spot = self.domain.spot("home", agent_id=h.id, tick=self.tick_no, rng=self._rng, occupied=occupancy)
                 place, activity = "home", "queue-reroute"
+                duration = 1
                 key = (place, spot.id)
             occupancy[key] = occupancy.get(key, 0) + 1
             old_place, old_spot, old_activity = h.place, h.spot, h.activity
             h.place, h.spot, h.activity, h.currently = place, spot.id, activity, activity
+            h.commit_until_tick = max(h.commit_until_tick, self.tick_no + duration)
             needs_tick(h)
             self.dwell_ticks_by_place[place] += 1
             state = (place, spot.id, activity)
-            if old_place != place or old_spot != spot.id or old_activity != activity:
+            if old_place != place:
                 self.entries_by_place[place] += 1
+                day_entries = self._entries_by_agent_day.setdefault((self.tick_no // 288, h.id), 0)
+                self._entries_by_agent_day[(self.tick_no // 288, h.id)] = day_entries + 1
                 eid = f"e-{self.tick_no:06d}-{h.id:03d}"
                 event = {"id": eid, "type": "entry", "tick": self.tick_no, "agent_id": h.id, "place": place, "spot": spot.id, "activity": activity}
                 self.events.append(event); ctx.events.append(event)
@@ -102,11 +114,12 @@ class CitySimulation:
     def report(self):
         values = {key: [h.needs[key] for h in self.humans] for key in ("energy", "hunger", "social", "fun", "money", "health")}
         stuck = [h.id for h in self.humans if self._same_spot_ticks.get(h.id, 0) > 500]
+        average_dwell = {place: round(self.dwell_ticks_by_place[place] / self.entries_by_place[place], 3) if self.entries_by_place[place] else 0 for place in self.domain.places}
         needs = {}
         for key, vals in values.items():
             needs[f"{key}_min"] = round(min(vals), 3)
             needs[f"{key}_mean"] = round(statistics.mean(vals), 3)
-        return {"seed": self.seed, "ticks": self.tick_no, "trajectory_hash": self.trajectory_hash(), "entries_by_place": self.entries_by_place, "dwell_ticks_by_place": self.dwell_ticks_by_place, "queue_observations": self.queue_observations, "needs": needs, "stuck_agents": stuck, "events": len(self.events), "fallbacks": self.worker.fallbacks}
+        return {"seed": self.seed, "ticks": self.tick_no, "trajectory_hash": self.trajectory_hash(), "entries_by_place": self.entries_by_place, "dwell_ticks_by_place": self.dwell_ticks_by_place, "average_dwell_ticks": average_dwell, "max_entries_per_agent_per_day": max(self._entries_by_agent_day.values(), default=0), "queue_observations": self.queue_observations, "needs": needs, "stuck_agents": stuck, "events": len(self.events), "fallbacks": self.worker.fallbacks}
 
 
 def run_probe(count=30, days=7, seed=20261217, l1_worker=None, exercise_l1=False):

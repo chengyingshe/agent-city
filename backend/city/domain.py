@@ -40,7 +40,8 @@ class CityDomain:
                 ordered=ordered[offset:]+ordered[:offset]
         if occupied is not None:
             for candidate in ordered:
-                if occupied.get(candidate.id, 0) < candidate.capacity:
+                used = occupied.get((place_id, candidate.id), occupied.get(candidate.id, 0))
+                if used < candidate.capacity:
                     return candidate
         return ordered[0]
     def as_dict(self):

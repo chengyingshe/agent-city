@@ -1,6 +1,6 @@
 seed=42 agents=120 days=1 ticks=288
-trajectory_hash=b4f01664a44729b225387b76a749d438edd14940f492dd3c4695680f7deb72ee
-tick_p95=0.004473
-tick_p99=0.004925
+trajectory_hash=4abed879a9e9fb2c2cf78d26f667e62456db7cb762d16b57eb4cb39c9398c003
+tick_p95=0.003932
+tick_p99=0.007403
 stuck_agents=[]
-queue_observations=20046
+queue_observations=21799

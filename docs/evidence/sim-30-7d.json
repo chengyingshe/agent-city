@@ -1,43 +1,52 @@
 {
+  "average_dwell_ticks": {
+    "bar": 47.0,
+    "company": 108.0,
+    "gym": 39.333,
+    "home": 158.365,
+    "hospital": 17.0,
+    "school": 108.0
+  },
   "dwell_ticks_by_place": {
-    "bar": 3904,
-    "company": 6804,
-    "gym": 4881,
-    "home": 33551,
-    "hospital": 6804,
+    "bar": 3948,
+    "company": 13608,
+    "gym": 4956,
+    "home": 33415,
+    "hospital": 17,
     "school": 4536
   },
   "entries_by_place": {
-    "bar": 2008,
+    "bar": 84,
     "company": 126,
-    "gym": 2581,
-    "home": 31051,
-    "hospital": 3476,
-    "school": 2358
+    "gym": 126,
+    "home": 211,
+    "hospital": 1,
+    "school": 42
   },
-  "events": 41600,
+  "events": 590,
   "fallbacks": 0,
+  "max_entries_per_agent_per_day": 5,
   "needs": {
-    "energy_mean": 99.908,
-    "energy_min": 98.25,
-    "fun_mean": 4.48,
-    "fun_min": 0,
-    "health_mean": 77.966,
-    "health_min": 68.59,
-    "hunger_mean": 78.573,
-    "hunger_min": 45.2,
+    "energy_mean": 35.773,
+    "energy_min": 32.075,
+    "fun_mean": 81.413,
+    "fun_min": 39.96,
+    "health_mean": 80.466,
+    "health_min": 73.24,
+    "hunger_mean": 51.92,
+    "hunger_min": 51.92,
     "money_mean": 80.0,
     "money_min": 80.0,
-    "social_mean": 5.28,
-    "social_min": 0
+    "social_mean": 68.84,
+    "social_min": 28.54
   },
-  "queue_observations": 7862,
+  "queue_observations": 672,
   "sample_count": 2016,
   "seed": 42,
   "stuck_agents": [],
-  "tick_p50": 0.000929,
-  "tick_p95": 0.00104,
-  "tick_p99": 0.00124,
+  "tick_p50": 0.000448,
+  "tick_p95": 0.0006,
+  "tick_p99": 0.000865,
   "ticks": 2016,
-  "trajectory_hash": "bf9f950c8d464a3a9ffe0a1ead772a73d1a8f675573f3ed2cdb7dc6b20d3c5bc"
+  "trajectory_hash": "5a2696b2b89b2b7dd96c00b35db1b60a257c202070ed5c1c470bb3388f6344a2"
 }

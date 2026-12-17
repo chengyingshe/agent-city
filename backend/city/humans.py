@@ -13,6 +13,7 @@ class Human:
     traits:tuple[str,...]; needs:dict[str,float]=field(default_factory=lambda:{"energy":80.0,"hunger":20.0,"social":55.0,"fun":45.0,"money":80.0,"health":85.0})
     place:str="home"; spot:str="home.bedroom"; activity:str="sleep"; plan_version:int=0; currently:str="sleeping"
     schedule:list[dict]=field(default_factory=list); relations:dict[int,float]=field(default_factory=dict)
+    commit_until_tick:int=0; seed_hospital_until_tick:int=0
 
 def default_schedule(h):
     work=h.work_place
@@ -23,16 +24,19 @@ def build_humans(count=30):
     rows=[]
     for i in range(count):
         occupation, work=jobs[i%len(jobs)]
+        if work == "hospital": work = "company"
         h=Human(i+1,f"Resident {i+1}",20+(i%35),occupation,f"home.{i//3+1}",work,(i*5)%60,("curious","social") if i%2 else ("steady","kind"))
+        if h.id == 9: h.seed_hospital_until_tick = 12
         h.schedule=default_schedule(h); rows.append(h)
     return rows
 
 def needs_tick(h, minutes=5):
-    h.needs["energy"]-=.025*minutes; h.needs["hunger"]+=.04*minutes; h.needs["social"]-=.012*minutes; h.needs["fun"]-=.008*minutes; h.needs["health"]-=.002*minutes
-    if h.activity=="sleep": h.needs["energy"]+=.30*minutes
-    if h.activity=="eat": h.needs["hunger"]-=.45*minutes; h.needs["health"]+=.01*minutes
-    if h.activity=="exercise": h.needs["health"]+=.015*minutes; h.needs["fun"]+=.03*minutes
-    if h.activity=="social": h.needs["social"]+=.10*minutes; h.needs["fun"]+=.06*minutes
+    h.needs["energy"]-=.025*minutes; h.needs["hunger"]+=.024*minutes; h.needs["social"]-=.012*minutes; h.needs["fun"]-=.008*minutes; h.needs["health"]-=.002*minutes
+    if h.activity=="sleep": h.needs["energy"]+=.045*minutes
+    if h.activity=="eat": h.needs["hunger"]-=.25*minutes; h.needs["health"]+=.01*minutes
+    if h.activity=="exercise": h.needs["health"]+=.015*minutes; h.needs["fun"]+=.05*minutes; h.needs["social"]+=.04*minutes
+    if h.activity=="social": h.needs["social"]+=.14*minutes; h.needs["fun"]+=.10*minutes
+    if h.activity in ("work", "commute"): h.needs["social"]+=.025*minutes; h.needs["fun"]+=.02*minutes
     if h.activity=="care": h.needs["health"]+=.20*minutes
     for key in h.needs: h.needs[key]=max(0,min(100,round(h.needs[key],3)))
 
