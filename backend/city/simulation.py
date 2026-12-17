@@ -18,6 +18,7 @@ class CitySimulation:
         self._entries_by_agent_day = {}
         self.queue_observations, self._same_spot_ticks, self._last_state = 0, {}, {}
         self.waiting, self.stuck = {}, set()
+        self.invite = None
         self.week_min = {key:100 for key in self.humans[0].needs}
         self.ledger = dict(wages=0., spending=0.)
         self._loop = asyncio.new_event_loop()
@@ -55,6 +56,8 @@ class CitySimulation:
             return h.place, h.spot, h.activity, h.commit_until_tick - self.tick_no
         if urgent or self.tick_no < h.seed_hospital_until_tick:
             return 'hospital', None, 'care', 12
+        if self.invite and self.invite.wants_bar(h,self.tick_no):
+            return 'bar', None, 'social', 12
         plan = getattr(h, 'next_plan', None)
         valid = plan and plan['version']==h.plan_version and plan['day']==self.tick_no//288
         for slot in (plan['slots'] if valid else h.schedule):
@@ -119,6 +122,8 @@ class CitySimulation:
             if self._same_spot_ticks[h.id]>=288 or (activity=='wait' and self._same_spot_ticks[h.id]>=6):
                 self.stuck.add(h.id)
         self._occupancy = occupancy
+        if self.invite:
+            self.invite.observe(self,ctx)
         self.trace.append({"tick": self.tick_no, "minute": minute, "agents": [[h.id, h.place, h.spot, h.activity, dict(h.needs)] for h in self.humans]})
         self.tick_no += 1
         return time.perf_counter() - started

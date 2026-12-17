@@ -1,0 +1,775 @@
+{
+  "attendance_rate": 1.0,
+  "attendee_ids": [
+    1,
+    2,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    13,
+    15,
+    16,
+    18,
+    20,
+    23,
+    24,
+    26,
+    28,
+    37,
+    41,
+    47,
+    53,
+    96,
+    107
+  ],
+  "attendees": 24,
+  "chains": {
+    "1": [
+      1
+    ],
+    "10": [
+      1,
+      2,
+      10
+    ],
+    "107": [
+      7,
+      47,
+      107
+    ],
+    "13": [
+      1,
+      13
+    ],
+    "15": [
+      4,
+      15
+    ],
+    "16": [
+      4,
+      16
+    ],
+    "18": [
+      1,
+      18
+    ],
+    "2": [
+      1,
+      2
+    ],
+    "20": [
+      1,
+      2,
+      20
+    ],
+    "23": [
+      7,
+      8,
+      23
+    ],
+    "24": [
+      1,
+      18,
+      24
+    ],
+    "26": [
+      7,
+      8,
+      26
+    ],
+    "28": [
+      1,
+      2,
+      10,
+      28
+    ],
+    "37": [
+      7,
+      37
+    ],
+    "4": [
+      4
+    ],
+    "41": [
+      7,
+      8,
+      23,
+      41
+    ],
+    "47": [
+      7,
+      47
+    ],
+    "5": [
+      4,
+      5
+    ],
+    "53": [
+      4,
+      5,
+      53
+    ],
+    "6": [
+      4,
+      5,
+      6
+    ],
+    "7": [
+      7
+    ],
+    "8": [
+      7,
+      8
+    ],
+    "9": [
+      4,
+      15,
+      9
+    ],
+    "96": [
+      4,
+      5,
+      6,
+      96
+    ]
+  },
+  "control_attendees": 0,
+  "first_spread_tick": 72,
+  "informed": 24,
+  "journal": [
+    {
+      "action": "seed",
+      "agent_id": 1,
+      "evidence_ids": [],
+      "id": "bar.opening.invite-seed-1",
+      "place": "home",
+      "sender": null,
+      "spot": "home.bedroom.1",
+      "tick": 0,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "seed",
+      "agent_id": 4,
+      "evidence_ids": [],
+      "id": "bar.opening.invite-seed-4",
+      "place": "home",
+      "sender": null,
+      "spot": "home.bedroom.2",
+      "tick": 0,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "seed",
+      "agent_id": 7,
+      "evidence_ids": [],
+      "id": "bar.opening.invite-seed-7",
+      "place": "home",
+      "sender": null,
+      "spot": "home.bedroom.3",
+      "tick": 0,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 2,
+      "evidence_ids": [
+        "bar.opening.invite-seed-1"
+      ],
+      "id": "bar.opening.invite-chat-2",
+      "place": "home",
+      "sender": 1,
+      "spot": "home.bedroom.1",
+      "tick": 72,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 5,
+      "evidence_ids": [
+        "bar.opening.invite-seed-4"
+      ],
+      "id": "bar.opening.invite-chat-5",
+      "place": "home",
+      "sender": 4,
+      "spot": "home.bedroom.2",
+      "tick": 72,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 8,
+      "evidence_ids": [
+        "bar.opening.invite-seed-7"
+      ],
+      "id": "bar.opening.invite-chat-8",
+      "place": "home",
+      "sender": 7,
+      "spot": "home.bedroom.3",
+      "tick": 72,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 18,
+      "evidence_ids": [
+        "bar.opening.invite-seed-1"
+      ],
+      "id": "bar.opening.invite-chat-18",
+      "place": "school",
+      "sender": 1,
+      "spot": "school.classroom.3",
+      "tick": 96,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 10,
+      "evidence_ids": [
+        "bar.opening.invite-chat-2"
+      ],
+      "id": "bar.opening.invite-chat-10",
+      "place": "school",
+      "sender": 2,
+      "spot": "school.courtyard.6",
+      "tick": 96,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 15,
+      "evidence_ids": [
+        "bar.opening.invite-seed-4"
+      ],
+      "id": "bar.opening.invite-chat-15",
+      "place": "company",
+      "sender": 4,
+      "spot": "company.meeting.12",
+      "tick": 96,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 6,
+      "evidence_ids": [
+        "bar.opening.invite-chat-5"
+      ],
+      "id": "bar.opening.invite-chat-6",
+      "place": "factory",
+      "sender": 5,
+      "spot": "factory.packing.4",
+      "tick": 96,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 47,
+      "evidence_ids": [
+        "bar.opening.invite-seed-7"
+      ],
+      "id": "bar.opening.invite-chat-47",
+      "place": "company",
+      "sender": 7,
+      "spot": "company.office.1",
+      "tick": 96,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 23,
+      "evidence_ids": [
+        "bar.opening.invite-chat-8"
+      ],
+      "id": "bar.opening.invite-chat-23",
+      "place": "company",
+      "sender": 8,
+      "spot": "company.meeting.10",
+      "tick": 96,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 13,
+      "evidence_ids": [
+        "bar.opening.invite-seed-1"
+      ],
+      "id": "bar.opening.invite-chat-13",
+      "place": "gym",
+      "sender": 1,
+      "spot": "gym.strength.2",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 37,
+      "evidence_ids": [
+        "bar.opening.invite-seed-7"
+      ],
+      "id": "bar.opening.invite-chat-37",
+      "place": "gym",
+      "sender": 7,
+      "spot": "gym.strength.2",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 20,
+      "evidence_ids": [
+        "bar.opening.invite-chat-2"
+      ],
+      "id": "bar.opening.invite-chat-20",
+      "place": "bar",
+      "sender": 2,
+      "spot": "bar.booth.6",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 16,
+      "evidence_ids": [
+        "bar.opening.invite-seed-4"
+      ],
+      "id": "bar.opening.invite-chat-16",
+      "place": "library",
+      "sender": 4,
+      "spot": "library.stacks.4",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 28,
+      "evidence_ids": [
+        "bar.opening.invite-chat-10"
+      ],
+      "id": "bar.opening.invite-chat-28",
+      "place": "library",
+      "sender": 10,
+      "spot": "library.stacks.4",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 53,
+      "evidence_ids": [
+        "bar.opening.invite-chat-5"
+      ],
+      "id": "bar.opening.invite-chat-53",
+      "place": "supermarket",
+      "sender": 5,
+      "spot": "supermarket.aisle.3",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 107,
+      "evidence_ids": [
+        "bar.opening.invite-chat-47"
+      ],
+      "id": "bar.opening.invite-chat-107",
+      "place": "supermarket",
+      "sender": 47,
+      "spot": "supermarket.aisle.3",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 96,
+      "evidence_ids": [
+        "bar.opening.invite-chat-6"
+      ],
+      "id": "bar.opening.invite-chat-96",
+      "place": "cafe",
+      "sender": 6,
+      "spot": "cafe.tables.5",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 26,
+      "evidence_ids": [
+        "bar.opening.invite-chat-8"
+      ],
+      "id": "bar.opening.invite-chat-26",
+      "place": "bar",
+      "sender": 8,
+      "spot": "bar.booth.2",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 9,
+      "evidence_ids": [
+        "bar.opening.invite-chat-15"
+      ],
+      "id": "bar.opening.invite-chat-9",
+      "place": "park",
+      "sender": 15,
+      "spot": "park.trail.6",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 24,
+      "evidence_ids": [
+        "bar.opening.invite-chat-18"
+      ],
+      "id": "bar.opening.invite-chat-24",
+      "place": "cafe",
+      "sender": 18,
+      "spot": "cafe.tables.1",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "chat",
+      "agent_id": 41,
+      "evidence_ids": [
+        "bar.opening.invite-chat-23"
+      ],
+      "id": "bar.opening.invite-chat-41",
+      "place": "supermarket",
+      "sender": 23,
+      "spot": "supermarket.checkout.2",
+      "tick": 192,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 1,
+      "evidence_ids": [
+        "bar.opening.invite-seed-1"
+      ],
+      "id": "bar.opening.invite-arrival-1",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.1",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 2,
+      "evidence_ids": [
+        "bar.opening.invite-chat-2"
+      ],
+      "id": "bar.opening.invite-arrival-2",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.3",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 4,
+      "evidence_ids": [
+        "bar.opening.invite-seed-4"
+      ],
+      "id": "bar.opening.invite-arrival-4",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.6",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 5,
+      "evidence_ids": [
+        "bar.opening.invite-chat-5"
+      ],
+      "id": "bar.opening.invite-arrival-5",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.6",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 6,
+      "evidence_ids": [
+        "bar.opening.invite-chat-6"
+      ],
+      "id": "bar.opening.invite-arrival-6",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.5",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 7,
+      "evidence_ids": [
+        "bar.opening.invite-seed-7"
+      ],
+      "id": "bar.opening.invite-arrival-7",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.6",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 8,
+      "evidence_ids": [
+        "bar.opening.invite-chat-8"
+      ],
+      "id": "bar.opening.invite-arrival-8",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.5",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 9,
+      "evidence_ids": [
+        "bar.opening.invite-chat-9"
+      ],
+      "id": "bar.opening.invite-arrival-9",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.3",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 10,
+      "evidence_ids": [
+        "bar.opening.invite-chat-10"
+      ],
+      "id": "bar.opening.invite-arrival-10",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.2",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 13,
+      "evidence_ids": [
+        "bar.opening.invite-chat-13"
+      ],
+      "id": "bar.opening.invite-arrival-13",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.1",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 15,
+      "evidence_ids": [
+        "bar.opening.invite-chat-15"
+      ],
+      "id": "bar.opening.invite-arrival-15",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.3",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 16,
+      "evidence_ids": [
+        "bar.opening.invite-chat-16"
+      ],
+      "id": "bar.opening.invite-arrival-16",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.6",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 18,
+      "evidence_ids": [
+        "bar.opening.invite-chat-18"
+      ],
+      "id": "bar.opening.invite-arrival-18",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.4",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 20,
+      "evidence_ids": [
+        "bar.opening.invite-chat-20"
+      ],
+      "id": "bar.opening.invite-arrival-20",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.5",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 23,
+      "evidence_ids": [
+        "bar.opening.invite-chat-23"
+      ],
+      "id": "bar.opening.invite-arrival-23",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.6",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 24,
+      "evidence_ids": [
+        "bar.opening.invite-chat-24"
+      ],
+      "id": "bar.opening.invite-arrival-24",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.6",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 26,
+      "evidence_ids": [
+        "bar.opening.invite-chat-26"
+      ],
+      "id": "bar.opening.invite-arrival-26",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.4",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 28,
+      "evidence_ids": [
+        "bar.opening.invite-chat-28"
+      ],
+      "id": "bar.opening.invite-arrival-28",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.2",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 37,
+      "evidence_ids": [
+        "bar.opening.invite-chat-37"
+      ],
+      "id": "bar.opening.invite-arrival-37",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.3",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 41,
+      "evidence_ids": [
+        "bar.opening.invite-chat-41"
+      ],
+      "id": "bar.opening.invite-arrival-41",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.counter.3",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 47,
+      "evidence_ids": [
+        "bar.opening.invite-chat-47"
+      ],
+      "id": "bar.opening.invite-arrival-47",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.4",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 53,
+      "evidence_ids": [
+        "bar.opening.invite-chat-53"
+      ],
+      "id": "bar.opening.invite-arrival-53",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.2",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 96,
+      "evidence_ids": [
+        "bar.opening.invite-chat-96"
+      ],
+      "id": "bar.opening.invite-arrival-96",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.4",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    },
+    {
+      "action": "arrival",
+      "agent_id": 107,
+      "evidence_ids": [
+        "bar.opening.invite-chat-107"
+      ],
+      "id": "bar.opening.invite-arrival-107",
+      "place": "bar",
+      "sender": null,
+      "spot": "bar.booth.2",
+      "tick": 216,
+      "type": "bar.opening.invite"
+    }
+  ],
+  "max_depth": 3,
+  "non_seed_attendees": 21,
+  "population": 120,
+  "seed": 42,
+  "seed_ids": [
+    1,
+    4,
+    7
+  ],
+  "ticks": 288,
+  "trajectory_hash": "5de34e22477eba6edb891d9e40ebdf9bf8417ab40c01c09b09a8ab6cf56990dd",
+  "transmissions": 21
+}
