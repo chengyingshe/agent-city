@@ -1,13 +1,2697 @@
 {
-  "version": "phase-0",
+  "version": "phase-1",
   "status": "待生图替换",
-  "canvas": {"width": 1600, "height": 900, "origin": "top-left"},
+  "canvas": {
+    "width": 1600,
+    "height": 900,
+    "origin": "top-left"
+  },
   "scenes": [
-    {"scene_id":"home","district":"residential","spots":[{"id":"home.bedroom","zone":"bedroom","x":0.5,"y":0.55,"capacity":3}]},
-    {"scene_id":"school","district":"campus","spots":[{"id":"school.classroom","zone":"classroom","x":0.45,"y":0.42,"capacity":12},{"id":"school.courtyard","zone":"courtyard","x":0.7,"y":0.7,"capacity":20}]},
-    {"scene_id":"company","district":"commercial","spots":[{"id":"company.office","zone":"office","x":0.5,"y":0.45,"capacity":20}]},
-    {"scene_id":"gym","district":"commercial","spots":[{"id":"gym.treadmill","zone":"cardio","x":0.35,"y":0.55,"capacity":8},{"id":"gym.strength","zone":"strength","x":0.7,"y":0.55,"capacity":8}]},
-    {"scene_id":"bar","district":"commercial","spots":[{"id":"bar.counter","zone":"counter","x":0.5,"y":0.58,"capacity":8},{"id":"bar.booth","zone":"booth","x":0.72,"y":0.65,"capacity":6}]},
-    {"scene_id":"hospital","district":"medical","spots":[{"id":"hospital.clinic","zone":"clinic","x":0.45,"y":0.42,"capacity":8},{"id":"hospital.ward","zone":"ward","x":0.7,"y":0.55,"capacity":10}]}
-  ]
+    {
+      "scene_id": "home",
+      "district": "residential",
+      "spots": [
+        {
+          "id": "home.bedroom.1",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.2",
+            "home.bedroom.3"
+          ]
+        },
+        {
+          "id": "home.bedroom.2",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.3"
+          ]
+        },
+        {
+          "id": "home.bedroom.3",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.4",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.5",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.6",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.7",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.8",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.9",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.10",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.05,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.11",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.12",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.13",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.14",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.15",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.16",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.17",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.18",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.19",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.20",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.15,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.21",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.22",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.23",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.24",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.25",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.26",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.27",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.28",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.29",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.30",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.25,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.31",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.32",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.33",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.34",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.35",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.36",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.37",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.38",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.39",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.40",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.35,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.41",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.42",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.43",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.44",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.45",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.46",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.47",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.48",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.49",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.50",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.45,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.51",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.52",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.53",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.54",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.55",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.56",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.57",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.58",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.59",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.60",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.55,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.61",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.62",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.63",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.64",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.65",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.66",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.67",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.68",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.69",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.70",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.65,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.71",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.72",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.73",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.74",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.75",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.76",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.77",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.78",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.79",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.80",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.75,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.81",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.82",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.83",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.84",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.85",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.86",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.87",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.88",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.89",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.90",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.85,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.91",
+          "zone": "bedroom",
+          "x": 0.05,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.92",
+          "zone": "bedroom",
+          "x": 0.15,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.93",
+          "zone": "bedroom",
+          "x": 0.25,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.94",
+          "zone": "bedroom",
+          "x": 0.35,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.95",
+          "zone": "bedroom",
+          "x": 0.45,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.96",
+          "zone": "bedroom",
+          "x": 0.55,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.97",
+          "zone": "bedroom",
+          "x": 0.65,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.98",
+          "zone": "bedroom",
+          "x": 0.75,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.99",
+          "zone": "bedroom",
+          "x": 0.85,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        },
+        {
+          "id": "home.bedroom.100",
+          "zone": "bedroom",
+          "x": 0.95,
+          "y": 0.95,
+          "capacity": 3,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "home.bedroom.1",
+            "home.bedroom.2"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "school",
+      "district": "campus",
+      "spots": [
+        {
+          "id": "school.classroom.1",
+          "zone": "classroom",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.classroom.3",
+            "school.classroom.5",
+            "school.classroom.7",
+            "school.courtyard.2",
+            "school.courtyard.4",
+            "school.courtyard.6",
+            "school.courtyard.8"
+          ]
+        },
+        {
+          "id": "school.courtyard.2",
+          "zone": "courtyard",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.courtyard.4",
+            "school.courtyard.6",
+            "school.courtyard.8",
+            "school.classroom.1",
+            "school.classroom.3",
+            "school.classroom.5",
+            "school.classroom.7"
+          ]
+        },
+        {
+          "id": "school.classroom.3",
+          "zone": "classroom",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.classroom.1",
+            "school.classroom.5",
+            "school.classroom.7",
+            "school.courtyard.2",
+            "school.courtyard.4",
+            "school.courtyard.6",
+            "school.courtyard.8"
+          ]
+        },
+        {
+          "id": "school.courtyard.4",
+          "zone": "courtyard",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.courtyard.2",
+            "school.courtyard.6",
+            "school.courtyard.8",
+            "school.classroom.1",
+            "school.classroom.3",
+            "school.classroom.5",
+            "school.classroom.7"
+          ]
+        },
+        {
+          "id": "school.classroom.5",
+          "zone": "classroom",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.classroom.1",
+            "school.classroom.3",
+            "school.classroom.7",
+            "school.courtyard.2",
+            "school.courtyard.4",
+            "school.courtyard.6",
+            "school.courtyard.8"
+          ]
+        },
+        {
+          "id": "school.courtyard.6",
+          "zone": "courtyard",
+          "x": 0.375,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.courtyard.2",
+            "school.courtyard.4",
+            "school.courtyard.8",
+            "school.classroom.1",
+            "school.classroom.3",
+            "school.classroom.5",
+            "school.classroom.7"
+          ]
+        },
+        {
+          "id": "school.classroom.7",
+          "zone": "classroom",
+          "x": 0.625,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.classroom.1",
+            "school.classroom.3",
+            "school.classroom.5",
+            "school.courtyard.2",
+            "school.courtyard.4",
+            "school.courtyard.6",
+            "school.courtyard.8"
+          ]
+        },
+        {
+          "id": "school.courtyard.8",
+          "zone": "courtyard",
+          "x": 0.875,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "school.courtyard.2",
+            "school.courtyard.4",
+            "school.courtyard.6",
+            "school.classroom.1",
+            "school.classroom.3",
+            "school.classroom.5",
+            "school.classroom.7"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "company",
+      "district": "commercial",
+      "spots": [
+        {
+          "id": "company.office.1",
+          "zone": "office",
+          "x": 0.125,
+          "y": 0.167,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11",
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12"
+          ]
+        },
+        {
+          "id": "company.meeting.2",
+          "zone": "meeting",
+          "x": 0.375,
+          "y": 0.167,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12",
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11"
+          ]
+        },
+        {
+          "id": "company.office.3",
+          "zone": "office",
+          "x": 0.625,
+          "y": 0.167,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.office.1",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11",
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12"
+          ]
+        },
+        {
+          "id": "company.meeting.4",
+          "zone": "meeting",
+          "x": 0.875,
+          "y": 0.167,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.meeting.2",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12",
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11"
+          ]
+        },
+        {
+          "id": "company.office.5",
+          "zone": "office",
+          "x": 0.125,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.office.1",
+            "company.office.3",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11",
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12"
+          ]
+        },
+        {
+          "id": "company.meeting.6",
+          "zone": "meeting",
+          "x": 0.375,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12",
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11"
+          ]
+        },
+        {
+          "id": "company.office.7",
+          "zone": "office",
+          "x": 0.625,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.9",
+            "company.office.11",
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12"
+          ]
+        },
+        {
+          "id": "company.meeting.8",
+          "zone": "meeting",
+          "x": 0.875,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.10",
+            "company.meeting.12",
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11"
+          ]
+        },
+        {
+          "id": "company.office.9",
+          "zone": "office",
+          "x": 0.125,
+          "y": 0.833,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.11",
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12"
+          ]
+        },
+        {
+          "id": "company.meeting.10",
+          "zone": "meeting",
+          "x": 0.375,
+          "y": 0.833,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.12",
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11"
+          ]
+        },
+        {
+          "id": "company.office.11",
+          "zone": "office",
+          "x": 0.625,
+          "y": 0.833,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.meeting.12"
+          ]
+        },
+        {
+          "id": "company.meeting.12",
+          "zone": "meeting",
+          "x": 0.875,
+          "y": 0.833,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "company.meeting.2",
+            "company.meeting.4",
+            "company.meeting.6",
+            "company.meeting.8",
+            "company.meeting.10",
+            "company.office.1",
+            "company.office.3",
+            "company.office.5",
+            "company.office.7",
+            "company.office.9",
+            "company.office.11"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "gym",
+      "district": "commercial",
+      "spots": [
+        {
+          "id": "gym.cardio.1",
+          "zone": "cardio",
+          "x": 0.125,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "gym.cardio.3",
+            "gym.strength.2",
+            "gym.strength.4"
+          ]
+        },
+        {
+          "id": "gym.strength.2",
+          "zone": "strength",
+          "x": 0.375,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "gym.strength.4",
+            "gym.cardio.1",
+            "gym.cardio.3"
+          ]
+        },
+        {
+          "id": "gym.cardio.3",
+          "zone": "cardio",
+          "x": 0.625,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "gym.cardio.1",
+            "gym.strength.2",
+            "gym.strength.4"
+          ]
+        },
+        {
+          "id": "gym.strength.4",
+          "zone": "strength",
+          "x": 0.875,
+          "y": 0.5,
+          "capacity": 13,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "gym.strength.2",
+            "gym.cardio.1",
+            "gym.cardio.3"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "bar",
+      "district": "commercial",
+      "spots": [
+        {
+          "id": "bar.counter.1",
+          "zone": "counter",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "bar.counter.3",
+            "bar.counter.5",
+            "bar.booth.2",
+            "bar.booth.4",
+            "bar.booth.6"
+          ]
+        },
+        {
+          "id": "bar.booth.2",
+          "zone": "booth",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "bar.booth.4",
+            "bar.booth.6",
+            "bar.counter.1",
+            "bar.counter.3",
+            "bar.counter.5"
+          ]
+        },
+        {
+          "id": "bar.counter.3",
+          "zone": "counter",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "bar.counter.1",
+            "bar.counter.5",
+            "bar.booth.2",
+            "bar.booth.4",
+            "bar.booth.6"
+          ]
+        },
+        {
+          "id": "bar.booth.4",
+          "zone": "booth",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "bar.booth.2",
+            "bar.booth.6",
+            "bar.counter.1",
+            "bar.counter.3",
+            "bar.counter.5"
+          ]
+        },
+        {
+          "id": "bar.counter.5",
+          "zone": "counter",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "bar.counter.1",
+            "bar.counter.3",
+            "bar.booth.2",
+            "bar.booth.4",
+            "bar.booth.6"
+          ]
+        },
+        {
+          "id": "bar.booth.6",
+          "zone": "booth",
+          "x": 0.375,
+          "y": 0.75,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "bar.booth.2",
+            "bar.booth.4",
+            "bar.counter.1",
+            "bar.counter.3",
+            "bar.counter.5"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "hospital",
+      "district": "medical",
+      "spots": [
+        {
+          "id": "hospital.clinic.1",
+          "zone": "clinic",
+          "x": 0.25,
+          "y": 0.5,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "hospital.ward.2"
+          ]
+        },
+        {
+          "id": "hospital.ward.2",
+          "zone": "ward",
+          "x": 0.75,
+          "y": 0.5,
+          "capacity": 8,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "hospital.clinic.1"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "factory",
+      "district": "industrial",
+      "spots": [
+        {
+          "id": "factory.assembly.1",
+          "zone": "assembly",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.assembly.3",
+            "factory.assembly.5",
+            "factory.assembly.7",
+            "factory.packing.2",
+            "factory.packing.4",
+            "factory.packing.6",
+            "factory.packing.8"
+          ]
+        },
+        {
+          "id": "factory.packing.2",
+          "zone": "packing",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.packing.4",
+            "factory.packing.6",
+            "factory.packing.8",
+            "factory.assembly.1",
+            "factory.assembly.3",
+            "factory.assembly.5",
+            "factory.assembly.7"
+          ]
+        },
+        {
+          "id": "factory.assembly.3",
+          "zone": "assembly",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.assembly.1",
+            "factory.assembly.5",
+            "factory.assembly.7",
+            "factory.packing.2",
+            "factory.packing.4",
+            "factory.packing.6",
+            "factory.packing.8"
+          ]
+        },
+        {
+          "id": "factory.packing.4",
+          "zone": "packing",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.packing.2",
+            "factory.packing.6",
+            "factory.packing.8",
+            "factory.assembly.1",
+            "factory.assembly.3",
+            "factory.assembly.5",
+            "factory.assembly.7"
+          ]
+        },
+        {
+          "id": "factory.assembly.5",
+          "zone": "assembly",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.assembly.1",
+            "factory.assembly.3",
+            "factory.assembly.7",
+            "factory.packing.2",
+            "factory.packing.4",
+            "factory.packing.6",
+            "factory.packing.8"
+          ]
+        },
+        {
+          "id": "factory.packing.6",
+          "zone": "packing",
+          "x": 0.375,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.packing.2",
+            "factory.packing.4",
+            "factory.packing.8",
+            "factory.assembly.1",
+            "factory.assembly.3",
+            "factory.assembly.5",
+            "factory.assembly.7"
+          ]
+        },
+        {
+          "id": "factory.assembly.7",
+          "zone": "assembly",
+          "x": 0.625,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.assembly.1",
+            "factory.assembly.3",
+            "factory.assembly.5",
+            "factory.packing.2",
+            "factory.packing.4",
+            "factory.packing.6",
+            "factory.packing.8"
+          ]
+        },
+        {
+          "id": "factory.packing.8",
+          "zone": "packing",
+          "x": 0.875,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "factory.packing.2",
+            "factory.packing.4",
+            "factory.packing.6",
+            "factory.assembly.1",
+            "factory.assembly.3",
+            "factory.assembly.5",
+            "factory.assembly.7"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "cafe",
+      "district": "commercial",
+      "spots": [
+        {
+          "id": "cafe.tables.1",
+          "zone": "tables",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "cafe.tables.3",
+            "cafe.tables.5",
+            "cafe.terrace.2",
+            "cafe.terrace.4"
+          ]
+        },
+        {
+          "id": "cafe.terrace.2",
+          "zone": "terrace",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "cafe.terrace.4",
+            "cafe.tables.1",
+            "cafe.tables.3",
+            "cafe.tables.5"
+          ]
+        },
+        {
+          "id": "cafe.tables.3",
+          "zone": "tables",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "cafe.tables.1",
+            "cafe.tables.5",
+            "cafe.terrace.2",
+            "cafe.terrace.4"
+          ]
+        },
+        {
+          "id": "cafe.terrace.4",
+          "zone": "terrace",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "cafe.terrace.2",
+            "cafe.tables.1",
+            "cafe.tables.3",
+            "cafe.tables.5"
+          ]
+        },
+        {
+          "id": "cafe.tables.5",
+          "zone": "tables",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "cafe.tables.1",
+            "cafe.tables.3",
+            "cafe.terrace.2",
+            "cafe.terrace.4"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "park",
+      "district": "civic",
+      "spots": [
+        {
+          "id": "park.lawn.1",
+          "zone": "lawn",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "park.lawn.3",
+            "park.lawn.5",
+            "park.trail.2",
+            "park.trail.4",
+            "park.trail.6"
+          ]
+        },
+        {
+          "id": "park.trail.2",
+          "zone": "trail",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "park.trail.4",
+            "park.trail.6",
+            "park.lawn.1",
+            "park.lawn.3",
+            "park.lawn.5"
+          ]
+        },
+        {
+          "id": "park.lawn.3",
+          "zone": "lawn",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "park.lawn.1",
+            "park.lawn.5",
+            "park.trail.2",
+            "park.trail.4",
+            "park.trail.6"
+          ]
+        },
+        {
+          "id": "park.trail.4",
+          "zone": "trail",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "park.trail.2",
+            "park.trail.6",
+            "park.lawn.1",
+            "park.lawn.3",
+            "park.lawn.5"
+          ]
+        },
+        {
+          "id": "park.lawn.5",
+          "zone": "lawn",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "park.lawn.1",
+            "park.lawn.3",
+            "park.trail.2",
+            "park.trail.4",
+            "park.trail.6"
+          ]
+        },
+        {
+          "id": "park.trail.6",
+          "zone": "trail",
+          "x": 0.375,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "park.trail.2",
+            "park.trail.4",
+            "park.lawn.1",
+            "park.lawn.3",
+            "park.lawn.5"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "supermarket",
+      "district": "commercial",
+      "spots": [
+        {
+          "id": "supermarket.aisle.1",
+          "zone": "aisle",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "supermarket.aisle.3",
+            "supermarket.aisle.5",
+            "supermarket.checkout.2",
+            "supermarket.checkout.4"
+          ]
+        },
+        {
+          "id": "supermarket.checkout.2",
+          "zone": "checkout",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "supermarket.checkout.4",
+            "supermarket.aisle.1",
+            "supermarket.aisle.3",
+            "supermarket.aisle.5"
+          ]
+        },
+        {
+          "id": "supermarket.aisle.3",
+          "zone": "aisle",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "supermarket.aisle.1",
+            "supermarket.aisle.5",
+            "supermarket.checkout.2",
+            "supermarket.checkout.4"
+          ]
+        },
+        {
+          "id": "supermarket.checkout.4",
+          "zone": "checkout",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "supermarket.checkout.2",
+            "supermarket.aisle.1",
+            "supermarket.aisle.3",
+            "supermarket.aisle.5"
+          ]
+        },
+        {
+          "id": "supermarket.aisle.5",
+          "zone": "aisle",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "supermarket.aisle.1",
+            "supermarket.aisle.3",
+            "supermarket.checkout.2",
+            "supermarket.checkout.4"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "library",
+      "district": "campus",
+      "spots": [
+        {
+          "id": "library.reading.1",
+          "zone": "reading",
+          "x": 0.125,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "library.reading.3",
+            "library.reading.5",
+            "library.stacks.2",
+            "library.stacks.4"
+          ]
+        },
+        {
+          "id": "library.stacks.2",
+          "zone": "stacks",
+          "x": 0.375,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "library.stacks.4",
+            "library.reading.1",
+            "library.reading.3",
+            "library.reading.5"
+          ]
+        },
+        {
+          "id": "library.reading.3",
+          "zone": "reading",
+          "x": 0.625,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "library.reading.1",
+            "library.reading.5",
+            "library.stacks.2",
+            "library.stacks.4"
+          ]
+        },
+        {
+          "id": "library.stacks.4",
+          "zone": "stacks",
+          "x": 0.875,
+          "y": 0.25,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "library.stacks.2",
+            "library.reading.1",
+            "library.reading.3",
+            "library.reading.5"
+          ]
+        },
+        {
+          "id": "library.reading.5",
+          "zone": "reading",
+          "x": 0.125,
+          "y": 0.75,
+          "capacity": 10,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "library.reading.1",
+            "library.reading.3",
+            "library.stacks.2",
+            "library.stacks.4"
+          ]
+        }
+      ]
+    },
+    {
+      "scene_id": "station",
+      "district": "transit",
+      "spots": [
+        {
+          "id": "station.hall.1",
+          "zone": "hall",
+          "x": 0.125,
+          "y": 0.167,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11",
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12"
+          ]
+        },
+        {
+          "id": "station.platform.2",
+          "zone": "platform",
+          "x": 0.375,
+          "y": 0.167,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12",
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11"
+          ]
+        },
+        {
+          "id": "station.hall.3",
+          "zone": "hall",
+          "x": 0.625,
+          "y": 0.167,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.hall.1",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11",
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12"
+          ]
+        },
+        {
+          "id": "station.platform.4",
+          "zone": "platform",
+          "x": 0.875,
+          "y": 0.167,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.platform.2",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12",
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11"
+          ]
+        },
+        {
+          "id": "station.hall.5",
+          "zone": "hall",
+          "x": 0.125,
+          "y": 0.5,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11",
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12"
+          ]
+        },
+        {
+          "id": "station.platform.6",
+          "zone": "platform",
+          "x": 0.375,
+          "y": 0.5,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12",
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11"
+          ]
+        },
+        {
+          "id": "station.hall.7",
+          "zone": "hall",
+          "x": 0.625,
+          "y": 0.5,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.9",
+            "station.hall.11",
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12"
+          ]
+        },
+        {
+          "id": "station.platform.8",
+          "zone": "platform",
+          "x": 0.875,
+          "y": 0.5,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.10",
+            "station.platform.12",
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11"
+          ]
+        },
+        {
+          "id": "station.hall.9",
+          "zone": "hall",
+          "x": 0.125,
+          "y": 0.833,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.11",
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12"
+          ]
+        },
+        {
+          "id": "station.platform.10",
+          "zone": "platform",
+          "x": 0.375,
+          "y": 0.833,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.12",
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11"
+          ]
+        },
+        {
+          "id": "station.hall.11",
+          "zone": "hall",
+          "x": 0.625,
+          "y": 0.833,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.platform.12"
+          ]
+        },
+        {
+          "id": "station.platform.12",
+          "zone": "platform",
+          "x": 0.875,
+          "y": 0.833,
+          "capacity": 25,
+          "queue_limit": 8,
+          "wait_limit_ticks": 6,
+          "reroute": [
+            "station.platform.2",
+            "station.platform.4",
+            "station.platform.6",
+            "station.platform.8",
+            "station.platform.10",
+            "station.hall.1",
+            "station.hall.3",
+            "station.hall.5",
+            "station.hall.7",
+            "station.hall.9",
+            "station.hall.11"
+          ]
+        }
+      ]
+    }
+  ],
+  "provider": "muse"
 }

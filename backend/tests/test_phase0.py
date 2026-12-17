@@ -6,7 +6,7 @@ from city.simulation import CitySimulation,run_probe
 from city.cognition import L1Worker
 
 def test_domain_has_six_places_and_capacity():
- d=CityDomain(); assert set(d.places)=={"home","school","company","gym","bar","hospital"}; assert len(d.places["home"].spots)==10
+ d=CityDomain(); assert set(d.places)>={"home","school","company","gym","bar","hospital"}; assert len(d.places["home"].spots)==100
 
 def test_memory_three_factor_is_deterministic():
  m=MemoryStream(); m.append(Memory("m1","event",1,1,"bar opening with friend",.8)); m.append(Memory("m2","event",1,2,"home sleep",.1)); assert m.recall(1,"bar friend",3,1)[0].id=="m1"

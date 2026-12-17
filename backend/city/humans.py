@@ -1,11 +1,7 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
-try:
-    from world_harness import NPCHarness
-    from world_harness.activity import ActivityDef
-except Exception:
-    NPCHarness = object
-    ActivityDef = None
+from world_harness import NPCHarness
+from world_harness.activity import ActivityDef
 
 @dataclass
 class Human:
@@ -16,33 +12,51 @@ class Human:
     commit_until_tick:int=0; seed_hospital_until_tick:int=0
 
 def default_schedule(h):
-    work=h.work_place
-    return [{"start":0,"end":360,"activity":"sleep","place":"home"},{"start":360,"end":420,"activity":"eat","place":"home"},{"start":420,"end":480,"activity":"commute","place":work},{"start":480,"end":960,"activity":"work","place":work},{"start":960,"end":1080,"activity":"exercise" if h.id%3 else "social","place":"gym" if h.id%3 else "bar"},{"start":1080,"end":1140,"activity":"eat","place":"home"},{"start":1140,"end":1440,"activity":"sleep","place":"home"}]
+    leisure = [('gym','exercise'), ('bar','social'), ('park','exercise'),
+               ('library','relax'), ('supermarket','shop'), ('cafe','social')]
+    place, activity = leisure[(h.id-1)%len(leisure)]
+    slots = [(360,'sleep','home'), (420,'eat','home'), (480,'commute','station'),
+             (960,'work',h.work_place), (1080,activity,place),
+             (1140,'eat','home'), (1440,'sleep','home')]
+    return [dict(start=start,end=end,activity=a,place=p)
+            for start,(end,a,p) in zip([0]+[s[0] for s in slots],slots)]
+
 
 def build_humans(count=30):
-    jobs=[("student","school"),("teacher","school"),("engineer","company"),("sales","company"),("trainer","gym"),("bartender","bar"),("doctor","hospital"),("nurse","hospital"),("patient","hospital"),("designer","company")]
+    jobs = [('student','school'), ('teacher','school'), ('engineer','company'),
+            ('sales','company'), ('operator','factory'), ('technician','factory'),
+            ('designer','company'), ('accountant','company')]
     rows=[]
     for i in range(count):
-        occupation, work=jobs[i%len(jobs)]
-        if work == "hospital": work = "company"
-        h=Human(i+1,f"Resident {i+1}",20+(i%35),occupation,f"home.{i//3+1}",work,(i*5)%60,("curious","social") if i%2 else ("steady","kind"))
-        if h.id == 9: h.seed_hospital_until_tick = 12
-        h.schedule=default_schedule(h); rows.append(h)
+        job,work=jobs[i%len(jobs)]
+        h=Human(i+1,f'Resident {i+1}',20+i%35,job,f'home.bedroom.{i//3+1}',work,i*5%60,
+                ('curious','social') if i%2 else ('steady','kind'))
+        h.spot=h.home
+        h.needs.update(energy=68+i%8,hunger=30+i%10)
+        if h.id==9:
+            h.seed_hospital_until_tick=12
+        h.schedule=default_schedule(h)
+        rows.append(h)
     return rows
 
+
 def needs_tick(h, minutes=5):
-    h.needs["energy"]-=.025*minutes; h.needs["hunger"]+=.024*minutes; h.needs["social"]-=.012*minutes; h.needs["fun"]-=.008*minutes; h.needs["health"]-=.002*minutes
-    if h.activity=="sleep": h.needs["energy"]+=.045*minutes
-    if h.activity=="eat": h.needs["hunger"]-=.25*minutes; h.needs["health"]+=.01*minutes
-    if h.activity=="exercise": h.needs["health"]+=.015*minutes; h.needs["fun"]+=.05*minutes; h.needs["social"]+=.04*minutes
-    if h.activity=="social": h.needs["social"]+=.14*minutes; h.needs["fun"]+=.10*minutes
-    if h.activity in ("work", "commute"): h.needs["social"]+=.025*minutes; h.needs["fun"]+=.02*minutes
-    if h.activity=="care": h.needs["health"]+=.20*minutes
-    for key in h.needs: h.needs[key]=max(0,min(100,round(h.needs[key],3)))
+    n,a=h.needs,h.activity
+    n['energy'] += minutes*(.029 if a=='sleep' else -.025)
+    n['hunger'] += minutes*(.024-(.28 if a=='eat' else 0))
+    n['health'] += minutes*({'exercise':.015,'care':.20,'eat':.01}.get(a,0)-.002)
+    social,fun={'work':(.025,.011),'commute':(.02,.01),'exercise':(.04,.05),
+                'social':(.055,.055),'relax':(.03,.06),'shop':(.04,.04)}.get(a,(0,0))
+    n['social'] += minutes*(social-.012)
+    n['fun'] += minutes*(fun-.008)
+    # Five-minute wage accrual (student stipend), meals and shopping.
+    n['money'] += minutes*{'work':.014,'eat':-.06,'shop':-.02}.get(a,0)
+    for key in n:
+        n[key]=max(0,min(100,round(n[key],3)))
 
 class HumanHarness(NPCHarness):
     """world-harness assembly boundary. Fixed engine operations remain inherited."""
     def __init__(self,*args,humans=None,**kwargs): self.humans=humans or build_humans(); super().__init__(*args,**kwargs)
-    def activities(self): return [ActivityDef(key) for key in ("sleep","eat","work","exercise","social","care","commute","queue-reroute")] if ActivityDef else []
+    def activities(self): return [ActivityDef(key) for key in ("sleep","eat","work","exercise","social","care","commute","wait","relax","shop")]
     def needs_decay(self,agent,minutes): needs_tick(agent,minutes)
     def persona_factory(self,data): return dict(data)

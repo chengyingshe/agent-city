@@ -5,7 +5,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class Spot:
-    id: str; zone: str; x: float; y: float; capacity: int
+    id: str; zone: str; x: float; y: float; capacity: int; queue_limit: int; wait_limit_ticks: int; reroute: tuple[str,...]
 @dataclass(frozen=True)
 class Place:
     id: str; district: str; spots: tuple[Spot, ...]
@@ -15,17 +15,21 @@ class CityDomain:
         path = Path(manifest_path or Path(__file__).parents[2]/"assets/scene-manifest.json")
         data=json.loads(path.read_text())
         self.status=data["status"]; self.canvas=data["canvas"]
-        self.places={p["scene_id"]: Place(p["scene_id"],p["district"],tuple(Spot(s["id"],s["zone"],float(s["x"]),float(s["y"]),int(s["capacity"])) for s in p["spots"])) for p in data["scenes"]}
-        if len(self.places["home"].spots) == 1:
-            base=self.places["home"].spots[0]
-            self.places["home"]=Place("home",self.places["home"].district,tuple(Spot(f"home.bedroom.{i}",base.zone,base.x+(i%5)*.04,base.y+(i//5)*.04,3) for i in range(1,11)))
-        self._validate()
-    def _validate(self):
-        assert set(self.places)=={"home","school","company","gym","bar","hospital"}
-        for place in self.places.values():
-            assert place.spots
-            for spot in place.spots:
-                assert 0 <= spot.x <= 1 and 0 <= spot.y <= 1 and spot.capacity > 0
+        self.places = {}
+        self.index = {}
+        for row in data['scenes']:
+            pid = row['scene_id']
+            spots = tuple(Spot(**{**s, 'reroute':tuple(s['reroute'])}) for s in row['spots'])
+            ids = {s.id for s in spots}
+            if not spots or pid in self.places or len(ids)!=len(spots) or ids.intersection(self.index):
+                raise ValueError(pid)
+            for s in spots:
+                if not (0<=s.x<=1 and 0<=s.y<=1 and s.reroute and set(s.reroute)<=ids-{s.id}
+                        and all(type(v) is int and v>0 for v in (s.capacity,s.queue_limit,s.wait_limit_ticks))):
+                    raise ValueError(s.id)
+                self.index[s.id]=s
+            self.places[pid]=Place(pid,row['district'],spots)
+
     def spot(self, place_id, preferred=None, *, agent_id=None, tick=0, rng=None, occupied=None):
         spots=self.places[place_id].spots
         if preferred:

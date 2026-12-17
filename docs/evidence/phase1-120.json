@@ -1,0 +1,83 @@
+{
+  "average_dwell_ticks": {
+    "bar": 24.0,
+    "cafe": 24.0,
+    "company": 96.0,
+    "factory": 96.0,
+    "gym": 24.0,
+    "home": 155.8,
+    "hospital": 12.0,
+    "library": 24.0,
+    "park": 24.0,
+    "school": 96.0,
+    "station": 12.0,
+    "supermarket": 24.0
+  },
+  "dwell_ticks_by_place": {
+    "bar": 3360,
+    "cafe": 3360,
+    "company": 40320,
+    "factory": 20160,
+    "gym": 3360,
+    "home": 131028,
+    "hospital": 12,
+    "library": 3360,
+    "park": 3360,
+    "school": 20160,
+    "station": 10080,
+    "supermarket": 3360
+  },
+  "entries_by_place": {
+    "bar": 140,
+    "cafe": 140,
+    "company": 420,
+    "factory": 210,
+    "gym": 140,
+    "home": 841,
+    "hospital": 1,
+    "library": 140,
+    "park": 140,
+    "school": 210,
+    "station": 840,
+    "supermarket": 140
+  },
+  "events": 3362,
+  "fallbacks": 0,
+  "journal_hash": "ac276f2acf4318eea835e55a1d3f3e49c0b2f04554fd0c250f78982a23322119",
+  "ledger": {
+    "spending": 6384.0,
+    "wages": 5644.8
+  },
+  "max_entries_per_agent_per_day": 6,
+  "needs": {
+    "energy_mean": 68.953,
+    "energy_min": 62.24,
+    "fun_mean": 48.92,
+    "fun_min": 39.12,
+    "health_mean": 77.54,
+    "health_min": 73.24,
+    "hunger_mean": 41.22,
+    "hunger_min": 36.72,
+    "money_mean": 73.84,
+    "money_min": 59.84,
+    "social_mean": 62.84,
+    "social_min": 51.64
+  },
+  "queue_observations": 0,
+  "sample_count": 2016,
+  "seed": 42,
+  "stuck_agents": [],
+  "tick_p50": 0.003846,
+  "tick_p95": 0.010404,
+  "tick_p99": 0.018819,
+  "ticks": 2016,
+  "trajectory_hash": "83d6f9f5f10a7e9bf6dbc3bc9561b36a779ff940dc883eaaf071ee49efd8b767",
+  "week_min": {
+    "energy": 53.54,
+    "fun": 36.6,
+    "health": 73.24,
+    "hunger": 23.28,
+    "money": 59.12,
+    "social": 47.08
+  }
+}
