@@ -1,25 +1,6 @@
-$ PYTHONPATH=backend python3 scripts/run_simulation.py --agents 120 --days 1 --seed 20261217
-{
-  "events": 27097,
-  "fallbacks": 0,
-  "needs": {
-    "energy_mean": 45.4,
-    "energy_min": 44.0
-  },
-  "sample_count": 288,
-  "seed": 20261217,
-  "stuck_agents": [],
-  "tick_p50": 0.000529,
-  "tick_p95": 0.00064,
-  "tick_p99": 0.000751,
-  "ticks": 288,
-  "trajectory_hash": "fa3b3f10c74d7051356441be14a9db881ee0ef6fd9add67438b8d70c5ff26c2d",
-  "visits_by_place": {
-    "bar": 15,
-    "company": 20,
-    "gym": 15,
-    "home": 27027,
-    "hospital": 8,
-    "school": 12
-  }
-}
+seed=42 agents=120 days=1 ticks=288
+trajectory_hash=b4f01664a44729b225387b76a749d438edd14940f492dd3c4695680f7deb72ee
+tick_p95=0.004473
+tick_p99=0.004925
+stuck_agents=[]
+queue_observations=20046

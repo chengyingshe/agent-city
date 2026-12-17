@@ -1,2 +1,3 @@
 git_branch=main
-remote=
+remote=origin	git@github.com:chengyingshe/agent-city.git (fetch)
+origin	git@github.com:chengyingshe/agent-city.git (push)

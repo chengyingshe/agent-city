@@ -6,4 +6,4 @@ dwell_ticks_by_place={"bar": 3904, "company": 6804, "gym": 4881, "home": 33551, 
 queue_observations=7862
 needs={"energy_mean": 99.908, "energy_min": 98.25, "fun_mean": 4.48, "fun_min": 0, "health_mean": 77.966, "health_min": 68.59, "hunger_mean": 78.573, "hunger_min": 45.2, "money_mean": 80.0, "money_min": 80.0, "social_mean": 5.28, "social_min": 0}
 stuck_agents=[]
-tick_p95=0.001357
+tick_p95=0.00104

@@ -35,9 +35,9 @@
   "sample_count": 288,
   "seed": 42,
   "stuck_agents": [],
-  "tick_p50": 0.003926,
-  "tick_p95": 0.004925,
-  "tick_p99": 0.007812,
+  "tick_p50": 0.00398,
+  "tick_p95": 0.004473,
+  "tick_p99": 0.004925,
   "ticks": 288,
   "trajectory_hash": "b4f01664a44729b225387b76a749d438edd14940f492dd3c4695680f7deb72ee"
 }
