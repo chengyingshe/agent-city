@@ -1,0 +1,13 @@
+
+> agent-city-frontend@0.1.0 build
+> vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 4 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                 0.47 kB │ gzip: 0.32 kB
+dist/assets/index-CUJPKrNY.css  7.64 kB │ gzip: 2.43 kB
+dist/assets/index-Bvo7XLSd.js   7.82 kB │ gzip: 3.47 kB
+✓ built in 96ms

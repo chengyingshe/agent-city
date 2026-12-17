@@ -9,21 +9,25 @@ const places = [
   { id: 'hospital', name: '仁心医院', kind: 'MEDICAL', color: '#6bb9c4', icon: '+', people: 2, desc: '门诊与候诊区，首日有确定性病患事件' }
 ];
 
-const residents = [
-  ['林默', '工程师', 'company', 82, 58, 43, 71], ['周岚', '教师', 'school', 64, 47, 68, 76],
-  ['沈舟', '医生', 'hospital', 73, 39, 52, 63], ['许安', '自由职业者', 'home', 48, 61, 31, 54],
-  ['唐果', '健身教练', 'gym', 59, 42, 55, 84], ['顾言', '酒吧员工', 'bar', 67, 51, 77, 69]
-];
-
-const events = [
-  ['08:35', 'encounter', '周岚进入青禾学校 · classroom-02', '周岚'],
-  ['08:30', 'move', '林默从社区住宅前往星河科技', '林默'],
-  ['08:25', 'need', '沈舟健康需求触发门诊计划', '沈舟'],
-  ['08:15', 'chat', '唐果与顾言在跃动健身房相遇', '唐果'],
-  ['08:05', 'system', '新的一天开始 · 30 位居民载入日计划', '系统']
-];
+const residents = [];
+const events = [];
 
 const state = { minute: 8 * 60 + 35, running: false, speed: 1, selectedPlace: 'company', selectedResident: null };
+
+async function refreshSnapshot() {
+  try {
+    const response = await fetch('/snapshot');
+    if (!response.ok) throw new Error(`snapshot ${response.status}`);
+    const snapshot = await response.json();
+    state.snapshot = snapshot;
+    state.minute = snapshot.clock.minute;
+    const liveResidents = snapshot.agents.slice(0, 6).map(agent => [agent.name, agent.persona.occupation, agent.place, agent.needs.energy, 100 - agent.needs.hunger, agent.needs.social, agent.needs.fun]);
+    residents.splice(0, residents.length, ...liveResidents);
+    renderStats(); renderResidents(); renderEvents(); renderClock();
+  } catch (error) {
+    document.querySelector('#run-state').textContent = `API 未连接 · ${error.message}`;
+  }
+}
 
 const app = document.querySelector('#app');
 app.innerHTML = `
@@ -62,6 +66,8 @@ function renderResidents() { document.querySelector('#residents').innerHTML = re
 function renderEvents() { document.querySelector('#events').innerHTML = events.map(([time,type,text,who]) => `<div class="event"><span class="event-time">${time}</span><span class="event-type ${type}">${type}</span><span class="event-text">${text}</span><span class="event-who">${who}</span></div>`).join(''); }
 function renderClock() { document.querySelector('#clock').textContent = fmtTime(state.minute); document.querySelector('#phase').textContent = state.minute < 720 ? '早晨 · 工作日' : state.minute < 1080 ? '下午 · 工作日' : '夜间 · 社交时段'; document.querySelector('.timeline-line i:first-child').style.setProperty('--progress', `${((state.minute - 360) / 1080) * 100}%`); }
 renderStats(); renderScenes(); renderResidents(); renderEvents(); renderClock();
+refreshSnapshot();
+setInterval(refreshSnapshot, 5000);
 
 document.querySelector('#play').addEventListener('click', () => { state.running = !state.running; document.querySelector('#run-state').textContent = state.running ? '运行中' : '已暂停'; document.querySelector('#play').innerHTML = state.running ? 'Ⅱ <span>暂停模拟</span>' : '▶ <span>推进模拟</span>'; });
 document.querySelectorAll('.speed-btn').forEach(btn => btn.addEventListener('click', () => { state.speed = Number(btn.dataset.speed); document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn)); }));

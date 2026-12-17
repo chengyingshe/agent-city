@@ -1,4 +1,5 @@
 """Game-independent in-memory agent data shapes."""
+from __future__ import annotations
 from dataclasses import dataclass, field
 
 

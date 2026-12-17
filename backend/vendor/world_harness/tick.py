@@ -1,4 +1,5 @@
 """Serialized ticks; the host provides the body of the decision tick."""
+from __future__ import annotations
 
 import asyncio
 from typing import AsyncContextManager, Protocol

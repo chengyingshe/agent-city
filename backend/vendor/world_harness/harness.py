@@ -1,4 +1,5 @@
 """Template for serialized decision ticks and movement-only updates."""
+from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass

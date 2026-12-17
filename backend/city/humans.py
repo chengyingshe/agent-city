@@ -1,8 +1,6 @@
 from __future__ import annotations
 from dataclasses import dataclass, field
 try:
-    import sys
-    if sys.version_info < (3, 10): raise ImportError
     from world_harness import NPCHarness
     from world_harness.activity import ActivityDef
 except Exception:
@@ -18,7 +16,7 @@ class Human:
 
 def default_schedule(h):
     work=h.work_place
-    return [{"start":0,"end":360,"activity":"sleep","place":"home"},{"start":360,"end":480,"activity":"commute","place":work},{"start":480,"end":960,"activity":"work","place":work},{"start":960,"end":1080,"activity":"exercise" if h.id%3 else "social","place":"gym" if h.id%3 else "bar"},{"start":1080,"end":1440,"activity":"sleep","place":"home"}]
+    return [{"start":0,"end":360,"activity":"sleep","place":"home"},{"start":360,"end":420,"activity":"eat","place":"home"},{"start":420,"end":480,"activity":"commute","place":work},{"start":480,"end":960,"activity":"work","place":work},{"start":960,"end":1080,"activity":"exercise" if h.id%3 else "social","place":"gym" if h.id%3 else "bar"},{"start":1080,"end":1140,"activity":"eat","place":"home"},{"start":1140,"end":1440,"activity":"sleep","place":"home"}]
 
 def build_humans(count=30):
     jobs=[("student","school"),("teacher","school"),("engineer","company"),("sales","company"),("trainer","gym"),("bartender","bar"),("doctor","hospital"),("nurse","hospital"),("patient","hospital"),("designer","company")]
@@ -30,15 +28,17 @@ def build_humans(count=30):
     return rows
 
 def needs_tick(h, minutes=5):
-    h.needs["energy"]-=.025*minutes; h.needs["hunger"]+=.035*minutes; h.needs["social"]-=.018*minutes; h.needs["fun"]-=.012*minutes
-    if h.activity=="sleep": h.needs["energy"]+=.18*minutes; h.needs["hunger"]-=.01*minutes
-    if h.activity=="exercise": h.needs["health"]+=.01*minutes; h.needs["fun"]+=.03*minutes
-    if h.activity=="social": h.needs["social"]+=.08*minutes; h.needs["fun"]+=.05*minutes
+    h.needs["energy"]-=.025*minutes; h.needs["hunger"]+=.04*minutes; h.needs["social"]-=.012*minutes; h.needs["fun"]-=.008*minutes; h.needs["health"]-=.002*minutes
+    if h.activity=="sleep": h.needs["energy"]+=.30*minutes
+    if h.activity=="eat": h.needs["hunger"]-=.45*minutes; h.needs["health"]+=.01*minutes
+    if h.activity=="exercise": h.needs["health"]+=.015*minutes; h.needs["fun"]+=.03*minutes
+    if h.activity=="social": h.needs["social"]+=.10*minutes; h.needs["fun"]+=.06*minutes
+    if h.activity=="care": h.needs["health"]+=.20*minutes
     for key in h.needs: h.needs[key]=max(0,min(100,round(h.needs[key],3)))
 
 class HumanHarness(NPCHarness):
     """world-harness assembly boundary. Fixed engine operations remain inherited."""
     def __init__(self,*args,humans=None,**kwargs): self.humans=humans or build_humans(); super().__init__(*args,**kwargs)
-    def activities(self): return [ActivityDef(key) for key in ("sleep","work","exercise","social","care","commute")] if ActivityDef else []
+    def activities(self): return [ActivityDef(key) for key in ("sleep","eat","work","exercise","social","care","commute","queue-reroute")] if ActivityDef else []
     def needs_decay(self,agent,minutes): needs_tick(agent,minutes)
     def persona_factory(self,data): return dict(data)

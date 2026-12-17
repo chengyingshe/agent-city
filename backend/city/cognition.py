@@ -10,6 +10,10 @@ class L1Worker:
         except Exception:
             self.fallbacks+=1; return {}
 
+    @property
+    def fallback_count(self):
+        return self.fallbacks
+
 def validate_plan(plan, places):
     if not isinstance(plan,list): raise ValueError("plan must be list")
     for slot in plan:

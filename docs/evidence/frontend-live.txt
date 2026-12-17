@@ -1,0 +1,4 @@
+snapshot_route=/snapshot
+agents= 30
+places= 6
+frontend_fetch=/snapshot

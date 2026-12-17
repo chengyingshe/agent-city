@@ -1,0 +1,5 @@
+forced_failure=forced-l1-failure
+fallback_count= 1
+ticks= 288
+stuck_agents= []
+all_scenes_dwell= True

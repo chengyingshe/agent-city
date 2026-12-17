@@ -26,8 +26,22 @@ class CityDomain:
             assert place.spots
             for spot in place.spots:
                 assert 0 <= spot.x <= 1 and 0 <= spot.y <= 1 and spot.capacity > 0
-    def spot(self, place_id, preferred=None):
+    def spot(self, place_id, preferred=None, *, agent_id=None, tick=0, rng=None, occupied=None):
         spots=self.places[place_id].spots
-        return next((s for s in spots if s.id==preferred), spots[0])
+        if preferred:
+            selected=next((s for s in spots if s.id==preferred), None)
+            if selected is not None: return selected
+        ordered=list(spots)
+        if agent_id is not None:
+            if rng is not None:
+                ordered=rng.shuffle("spot-selection", f"{place_id}:{agent_id}:{tick}", ordered)
+            elif ordered:
+                offset=(agent_id + tick) % len(ordered)
+                ordered=ordered[offset:]+ordered[:offset]
+        if occupied is not None:
+            for candidate in ordered:
+                if occupied.get(candidate.id, 0) < candidate.capacity:
+                    return candidate
+        return ordered[0]
     def as_dict(self):
         return {"status":self.status,"canvas":self.canvas,"places":{p.id:{"district":p.district,"spots":[s.__dict__ for s in p.spots]} for p in self.places.values()}}

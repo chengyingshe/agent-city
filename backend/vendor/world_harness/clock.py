@@ -1,4 +1,5 @@
 """Epoch-derived game time: progression is independent of tick cadence."""
+from __future__ import annotations
 import time
 from datetime import date, timedelta
 

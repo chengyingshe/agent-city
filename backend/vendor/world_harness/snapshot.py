@@ -1,4 +1,5 @@
 """Snapshot storage independent of the contents of individual records."""
+from __future__ import annotations
 import json
 from typing import Any, Protocol
 from .types import Snapshot

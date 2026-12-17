@@ -1,4 +1,5 @@
 """Undirected relationship edges and proximity checks."""
+from __future__ import annotations
 from dataclasses import dataclass
 from itertools import combinations
 from math import dist
