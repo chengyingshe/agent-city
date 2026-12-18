@@ -2706,5 +2706,254 @@
       "path": "assets/generated/scenes/station.jpg"
     }
   ],
-  "provider": "muse"
+  "provider": "muse",
+  "prototypes": {
+    "student": {
+      "prototype_id": "student",
+      "asset_root": "assets/generated/characters/student",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "trainer": {
+      "prototype_id": "trainer",
+      "asset_root": "assets/generated/characters/trainer",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "doctor": {
+      "prototype_id": "doctor",
+      "asset_root": "assets/generated/characters/doctor",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "senior": {
+      "prototype_id": "senior",
+      "asset_root": "assets/generated/characters/senior",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "teacher": {
+      "prototype_id": "teacher",
+      "asset_root": "assets/generated/characters/teacher",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "librarian": {
+      "prototype_id": "librarian",
+      "asset_root": "assets/generated/characters/librarian",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "office-worker": {
+      "prototype_id": "office-worker",
+      "asset_root": "assets/generated/characters/office-worker",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "bartender": {
+      "prototype_id": "bartender",
+      "asset_root": "assets/generated/characters/bartender",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "engineer": {
+      "prototype_id": "engineer",
+      "asset_root": "assets/generated/characters/engineer",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "clerk": {
+      "prototype_id": "clerk",
+      "asset_root": "assets/generated/characters/clerk",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "factory-worker": {
+      "prototype_id": "factory-worker",
+      "asset_root": "assets/generated/characters/factory-worker",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "e",
+        "ne",
+        "n"
+      ],
+      "activity": "activity.jpg",
+      "walk_cycles": {
+        "s": "walk-s.jpg",
+        "se": "walk-se.jpg",
+        "e": "walk-e.jpg",
+        "ne": "walk-ne.jpg",
+        "n": "walk-n.jpg"
+      }
+    },
+    "barista": {
+      "prototype_id": "barista",
+      "asset_root": "assets/generated/character-barista",
+      "status": "已生图",
+      "directions": [
+        "s",
+        "se",
+        "ne",
+        "n"
+      ],
+      "activity": "character-sheet-test.jpg",
+      "walk_cycles": {
+        "s": "walkcycle-s.jpg",
+        "se": "walkcycle-se.jpg",
+        "ne": "walkcycle-ne.jpg",
+        "n": "walkcycle-n.jpg",
+        "e": "walkcycle-right-test.jpg"
+      }
+    }
+  },
+  "prototype_schema": {
+    "directions": "5 source sheets; west/southwest/northwest may mirror east/southeast/northeast",
+    "required_files": [
+      "walk_cycles",
+      "activity"
+    ],
+    "status": "已生图"
+  }
 }
