@@ -37,6 +37,8 @@ const MAP_PATH := "res://assets/cafe-map.json"
 var cafe_map: Dictionary = {}
 var cafe_astar := AStarGrid2D.new()
 var cafe_collision := {}
+var cafe_path_lengths: Dictionary = {}
+var cafe_map_valid := false
 
 func _ready() -> void:
     direction_evidence = OS.get_environment("GODOT_DIRECTION_EVIDENCE") == "1"
@@ -49,6 +51,7 @@ func _ready() -> void:
     add_child(request)
     request.request_completed.connect(_on_snapshot)
     request.request(API_URL)
+    _validate_cafe_routes()
     queue_redraw()
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -207,6 +210,30 @@ func _load_cafe_map() -> void:
     cafe_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
     cafe_astar.update()
     for cell in cafe_collision.keys(): cafe_astar.set_point_solid(cell, true)
+    cafe_map_valid = true
+
+func _validate_cafe_routes() -> void:
+    cafe_path_lengths.clear()
+    if not cafe_map_valid: return
+    var spots: Dictionary = cafe_map.get("spots", {})
+    var keys: Array = spots.keys()
+    for index in range(keys.size()):
+        var start_data: Array = spots[keys[index]]
+        var end_data: Array = spots[keys[(index + 1) % keys.size()]]
+        var path := cafe_astar.get_id_path(Vector2i(start_data[0], start_data[1]), Vector2i(end_data[0], end_data[1]))
+        cafe_path_lengths["%s->%s" % [keys[index], keys[(index + 1) % keys.size()]]] = path.size()
+    var report := "map_valid=%s collision_cells=%d routes=%s" % [str(cafe_map_valid), cafe_collision.size(), str(cafe_path_lengths)]
+    print("CAFE_TILEMAP_DIAGNOSTIC " + report)
+    var evidence_path := ProjectSettings.globalize_path("res://../docs/evidence/godot-cafe-tilemap-runtime.txt")
+    var evidence := FileAccess.open(evidence_path, FileAccess.WRITE)
+    if evidence:
+        evidence.store_string("CAFE_TILEMAP_DIAGNOSTIC " + report + "\n")
+        evidence.store_string("all_routes_reachable=" + str(_all_routes_reachable()) + "\n")
+
+func _all_routes_reachable() -> bool:
+    for value in cafe_path_lengths.values():
+        if int(value) == 0: return false
+    return not cafe_path_lengths.is_empty()
 
 func _fill_collision_segment(segment: Array) -> void:
     if segment.size() != 4: return
@@ -368,6 +395,8 @@ func _draw() -> void:
     var scene_name: String = "12场景总览" if current_scene == "overview" else SCENE_NAMES[current_scene]
     draw_string(ThemeDB.fallback_font, Vector2(24, 112), "SCENE %s · %s · TICK %s · EVENTS %s · POP %s" % [current_scene.to_upper(), scene_name, str(scene_metrics.get("tick", 0)), str(scene_metrics.get("events", 0)), str(scene_agents.size())], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
     draw_string(ThemeDB.fallback_font, Vector2(24, 136), "1-0/-/= 切换 12 场景 · READ-ONLY /snapshot + /events", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
+    if current_scene == "cafe" and cafe_map_valid:
+        draw_string(ThemeDB.fallback_font, Vector2(24, 160), "TILEMAP 32px · COLLISION %d · ROUTES %d/%d REACHABLE" % [cafe_collision.size(), _reachable_route_count(), cafe_path_lengths.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
     if direction_evidence:
         draw_string(ThemeDB.fallback_font, Vector2(24, 88), "EVIDENCE · south / north / west / northwest / southeast", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
 
@@ -386,6 +415,12 @@ func _draw_cafe_tile_layers() -> void:
         var center := _map_point(Vector2i(cell_data[0], cell_data[1]))
         draw_circle(center, 8.0, Color("#f4d35e"))
         draw_string(ThemeDB.fallback_font, center + Vector2(10, 5), spot.get_slice(".", 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#3a2720"))
+
+func _reachable_route_count() -> int:
+    var count := 0
+    for value in cafe_path_lengths.values():
+        if int(value) > 0: count += 1
+    return count
 
 func _capture_viewport(file_name: String) -> void:
     if file_name == "godot-full-activity.png":
