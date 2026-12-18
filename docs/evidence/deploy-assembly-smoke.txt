@@ -1,0 +1,2 @@
+api_smoke=healthz,snapshot,events passed
+web_assets=12 maps present
