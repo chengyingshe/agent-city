@@ -1,6 +1,7 @@
 """One off-tick planning pass per simulation day, with batch-atomic publication."""
 import asyncio
 import inspect
+from time import perf_counter
 
 ACTIVITIES = {'sleep', 'eat', 'commute', 'work', 'exercise', 'social', 'care', 'shop', 'relax'}
 
@@ -70,7 +71,7 @@ class Batches:
         tick = sim.tick_no
         day = tick // 288
         people = sorted(sim.humans, key=lambda h: (h.work_place, h.home, h.id))
-        stats = dict(day=day, agents=len(people), batches=0, calls=0, planned=0, fallbacks=0, reasons={}, groups=[])
+        stats = dict(day=day, agents=len(people), batches=0, calls=0, planned=0, fallbacks=0, reasons={}, groups=[], audit=[])
         if getattr(sim, '_batch_day', -1) >= day:
             return stats
         # Reserve the pass before yielding so concurrent workers cannot double-spend.
@@ -84,6 +85,7 @@ class Batches:
             elif stats['calls'] >= self.limit:
                 reason = 'budget'
             else:
+                started = perf_counter()
                 group = [dict(id=h.id, name=h.name, category=category, household=h.home,
                               workplace=h.work_place, persona=dict(occupation=h.occupation, age=h.age, traits=h.traits),
                               needs=dict(h.needs), relations=dict(h.relations), version=versions[h.id],
@@ -109,10 +111,12 @@ class Batches:
                                 h.plan_version += 1
                                 h.next_plan = dict(day=day, version=h.plan_version, slots=plans[h.id])
                             stats['planned'] += len(members)
+                            stats['audit'].append(dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='planned', latency_ms=round((perf_counter()-started)*1000, 3)))
                             continue
                         reason = 'stale'
             stats['fallbacks'] += 1
             stats['reasons'][reason] = stats['reasons'].get(reason, 0) + 1
+            stats['audit'].append(dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='fallback', reason=reason, latency_ms=round((perf_counter()-started)*1000, 3) if 'started' in locals() else 0))
             sim.events.append(dict(type='cognition_fallback', tick=sim.tick_no, day=day,
                                    batch=stats['batches'], reason=reason, agent_ids=[h.id for h in members]))
         return stats
