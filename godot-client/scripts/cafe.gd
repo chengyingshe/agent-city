@@ -90,7 +90,13 @@ func _process(delta: float) -> void:
             sprite.flip_h = direction in ["northwest", "west", "southwest"]
             sprite.play()
         else:
-            agent.get_node("AnimatedSprite2D").pause()
+            var idle_sprite: AnimatedSprite2D = agent.get_node("AnimatedSprite2D")
+            var activity_texture := load(PROTOTYPE_ROOT + str(agent.get_meta("prototype", "barista")) + "/activity.jpg") as Texture2D
+            if activity_texture and idle_sprite.sprite_frames.has_animation("activity"):
+                idle_sprite.animation = "activity"
+                idle_sprite.play()
+            else:
+                idle_sprite.pause()
         agent.position = step
         agent.z_index = int(agent.position.y)
     queue_redraw()
@@ -181,6 +187,17 @@ func _make_frames(prototype: String = "barista") -> SpriteFrames:
             atlas.region = Rect2((frame % 3) * cell.x, (frame / 3) * cell.y, cell.x, cell.y)
             frames.add_frame(direction, atlas, 1.0)
         frames.set_animation_speed(direction, 8.0)
+    frames.add_animation("activity")
+    frames.set_animation_speed("activity", 2.0)
+    frames.set_animation_loop("activity", true)
+    var activity_texture: Texture2D = load(root + "activity.jpg")
+    if activity_texture:
+        var activity_cell := Vector2(activity_texture.get_width() / 3.0, activity_texture.get_height() / 3.0)
+        for frame in 8:
+            var activity_atlas := AtlasTexture.new()
+            activity_atlas.atlas = activity_texture
+            activity_atlas.region = Rect2((frame % 3) * activity_cell.x, (frame / 3) * activity_cell.y, activity_cell.x, activity_cell.y)
+            frames.add_frame("activity", activity_atlas, 1.0)
     return frames
 
 func _direction(vector: Vector2) -> String:
