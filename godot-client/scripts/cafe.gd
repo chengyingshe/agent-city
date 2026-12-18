@@ -7,7 +7,12 @@ const SPOTS := {
     "cafe.tables.3": Vector2(0.62, 0.59), "cafe.tables.4": Vector2(0.78, 0.55),
     "cafe.terrace.5": Vector2(0.86, 0.72)
 }
+const SCENE_IDS := ["home", "school", "company", "gym", "bar", "hospital", "factory", "cafe", "park", "supermarket", "library", "station"]
+const SCENE_NAMES := {"home":"住宅", "school":"学校", "company":"公司", "gym":"健身房", "bar":"酒吧", "hospital":"医院", "factory":"工厂", "cafe":"咖啡馆", "park":"公园", "supermarket":"超市", "library":"图书馆", "station":"车站"}
+const SCENE_ASSETS := {"home":"home.jpg", "school":"school.jpg", "company":"company.jpg", "gym":"gym.jpg", "bar":"bar.jpg", "hospital":"hospital.jpg", "factory":"factory.jpg", "cafe":"cafe.jpg", "park":"park.jpg", "supermarket":"supermarket.jpg", "library":"library.jpg", "station":"station.jpg"}
+const SCENE_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const COLORS := [Color("#ffffff"), Color("#d9ecff"), Color("#ffe2e2"), Color("#e5ffd7"), Color("#f1ddff")]
+const OCCUPATION_PROTOTYPES := {"student":"student", "teacher":"teacher", "engineer":"engineer", "doctor":"doctor", "bartender":"bartender", "operator":"factory-worker", "technician":"factory-worker", "trainer":"trainer", "designer":"office-worker", "accountant":"clerk"}
 var agents: Array[Node2D] = []
 var request: HTTPRequest
 var using_fixture := false
@@ -15,17 +20,50 @@ var refresh_clock := 0.0
 var capture_clock := 0.0
 var capture_index := 0
 var direction_evidence := false
+var current_scene := "cafe"
+var full_evidence := false
+var full_capture_index := 0
+var scene_agents: Array = []
+var scene_events: Array = []
+var scene_metrics := {"tick": 0, "minute": 0, "events": 0, "population": 120, "p95": 0.0}
 const CAPTURE_NAMES := ["godot-cafe-directions.png", "godot-cafe-directions-2.png", "godot-cafe-directions-3.png"]
+const FULL_CAPTURE_NAMES := ["godot-full-overview.png", "godot-full-school.png", "godot-full-company.png", "godot-full-bar.png", "godot-full-park.png", "godot-full-activity.png"]
+const FULL_CAPTURE_SCENES := ["cafe", "school", "company", "bar", "park", "cafe"]
 const EVIDENCE_DIRECTIONS := ["south", "north", "west", "northwest", "southeast"]
 
 func _ready() -> void:
     direction_evidence = OS.get_environment("GODOT_DIRECTION_EVIDENCE") == "1"
+    full_evidence = OS.get_environment("GODOT_FULL_EVIDENCE") == "1"
     _make_background()
     for i in 5: _spawn_resident(i + 1, i)
     request = HTTPRequest.new()
     add_child(request)
     request.request_completed.connect(_on_snapshot)
     request.request(API_URL)
+    queue_redraw()
+
+func _unhandled_input(event: InputEvent) -> void:
+    if event is InputEventKey and event.pressed and not event.echo:
+        var key_index := SCENE_KEYS.find(event.keycode)
+        if key_index >= 0 and key_index < SCENE_IDS.size():
+            _switch_scene(SCENE_IDS[key_index])
+
+func _switch_scene(scene_id: String) -> void:
+    if not SCENE_IDS.has(scene_id):
+        return
+    current_scene = scene_id
+    var texture := load("res://assets/" + SCENE_ASSETS[scene_id]) as Texture2D
+    if texture:
+        var background := get_node_or_null("SceneBackground") as Sprite2D
+        if background:
+            background.texture = texture
+            background.scale = Vector2(VIEW_SIZE.x / texture.get_width(), VIEW_SIZE.y / texture.get_height())
+    agents.clear()
+    for child in get_children():
+        if child.name.begins_with("Resident_"):
+            child.queue_free()
+    for i in range(min(5, scene_agents.size())):
+        _spawn_resident(int(scene_agents[i].get("id", i + 1)), i)
     queue_redraw()
 
 func _process(delta: float) -> void:
@@ -55,13 +93,19 @@ func _process(delta: float) -> void:
         agent.position = step
         agent.z_index = int(agent.position.y)
     queue_redraw()
-    if not Engine.is_editor_hint() and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
+    if not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_clock > 1.5:
+        capture_clock = 0.0
+        _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
+        call_deferred("_capture_viewport", FULL_CAPTURE_NAMES[full_capture_index])
+        full_capture_index += 1
+    elif not Engine.is_editor_hint() and not full_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
         capture_clock = 0.0
         call_deferred("_capture_viewport", CAPTURE_NAMES[capture_index])
         capture_index += 1
 
 func _make_background() -> void:
     var sprite := Sprite2D.new()
+    sprite.name = "SceneBackground"
     sprite.texture = load("res://assets/cafe.jpg")
     sprite.position = VIEW_SIZE / 2.0
     sprite.scale = Vector2(VIEW_SIZE.x / sprite.texture.get_width(), VIEW_SIZE.y / sprite.texture.get_height())
@@ -82,7 +126,17 @@ func _spawn_resident(id: int, index: int) -> void:
     body.set_meta("direction", "south")
     add_child(body)
     var label := Label.new()
-    label.text = "#%d" % id
+    var row: Dictionary = {}
+    for candidate in scene_agents:
+        if int(candidate.get("id", -1)) == id:
+            row = candidate
+            break
+    var occupation := str(row.get("persona", {}).get("occupation", "barista"))
+    var prototype: String = OCCUPATION_PROTOTYPES.get(occupation, ["barista", "senior", "librarian", "clerk"][index % 4])
+    var activity := str(row.get("currently", row.get("activity", "walking")))
+    body.set_meta("prototype", prototype)
+    body.set_meta("activity", activity)
+    label.text = "#%d  %s · %s" % [id, prototype, activity]
     label.position = Vector2(-28, 88)
     label.add_theme_font_size_override("font_size", 24)
     label.add_theme_color_override("font_color", COLORS[index])
@@ -147,18 +201,26 @@ func _on_snapshot(result: int, response_code: int, _headers: PackedStringArray, 
         using_fixture = true
         return
     using_fixture = false
-    var cafe_agents: Array = []
-    for row in parsed.get("agents", []):
-        if row.get("place") == "cafe": cafe_agents.append(row)
-    for i in range(min(cafe_agents.size(), agents.size())):
-        var spot := str(cafe_agents[i].get("spot", ""))
+    scene_agents = parsed.get("agents", [])
+    scene_events = parsed.get("events", [])
+    scene_metrics = parsed.get("clock", {"tick": 0, "minute": 0})
+    scene_metrics["events"] = scene_events.size()
+    var active_agents: Array = []
+    for row in scene_agents:
+        if row.get("place") == current_scene: active_agents.append(row)
+    for i in range(min(active_agents.size(), agents.size())):
+        var spot := str(active_agents[i].get("spot", ""))
         if SPOTS.has(spot): agents[i].set_meta("target", SPOTS[spot] * VIEW_SIZE)
+    if current_scene != "cafe":
+        _switch_scene(current_scene)
 
 func _draw() -> void:
     var status := "READ-ONLY /snapshot"
     if using_fixture: status += " · fixture fallback"
     draw_string(ThemeDB.fallback_font, Vector2(24, 38), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#fff7e9"))
     draw_string(ThemeDB.fallback_font, Vector2(24, 64), "CAFE · 5 residents · y-sort · 8 directions", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
+    draw_string(ThemeDB.fallback_font, Vector2(24, 112), "SCENE %s · %s · TICK %s · EVENTS %s · POP %s" % [current_scene.to_upper(), SCENE_NAMES[current_scene], str(scene_metrics.get("tick", 0)), str(scene_metrics.get("events", 0)), str(scene_agents.size())], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
+    draw_string(ThemeDB.fallback_font, Vector2(24, 136), "1-0/-/= 切换 12 场景 · READ-ONLY /snapshot + /events", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
     if direction_evidence:
         draw_string(ThemeDB.fallback_font, Vector2(24, 88), "EVIDENCE · south / north / west / northwest / southeast", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
 
