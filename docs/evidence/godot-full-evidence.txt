@@ -1,18 +1,16 @@
 # Full-scene viewport evidence
 
-Re-captured on HEAD `d9d61b0` after the prototype and activity SpriteFrames loader changes. Godot 4.4 ran with `GODOT_FULL_EVIDENCE=1` and a live local FastAPI `/snapshot` server. The client remained read-only and the overlay reported `READ-ONLY /snapshot` without fixture fallback.
+Re-captured on the corrected current HEAD. Godot 4.4 ran with `GODOT_FULL_EVIDENCE=1` and a live local FastAPI `/snapshot` server. The client stayed read-only.
 
-Captures are 1152x768 PNGs generated inside Godot with `get_viewport().get_texture().get_image().save_png`.
+All captures are 1152x768 PNGs generated from Godot's internal viewport. The overview is a 12-scene thumbnail grid. Scene captures use the corresponding scene background. Resident labels and rendered activity frames are updated from the snapshot activity state. Walking states render walk sheets. Sleeping, sitting, working, and talking states render the prototype activity sheet. Old residents are freed before scene rebuilds.
 
-| Evidence | Scene | Visible prototype/activity evidence | SHA-256 |
-|---|---|---|---|
-| godot-full-overview.png | cafe overview | student, teacher, engineer, clerk, factory-worker walk sprites | f41853349949d91f8c1bebfcd1b253ca8df10490a02a5a7a25537bf5ebc8b5ad |
-| godot-full-school.png | school | student, teacher, engineer, clerk, factory-worker walk sprites | 7d8434f86fd80bec1371cecd4140290d1cdd4b2b7aa742779bf549080ec2730e |
-| godot-full-company.png | company | mapped prototype sprites and labels | 6459ab3a519711830314eaeb8b4e50bec80511fbaed536c6ea1f2cc32efb66d1 |
-| godot-full-bar.png | bar | mapped prototype sprites and labels | ac43c2a8c8291eeb535b41aeb0dc2ea20ba3d488f9a6b6df71adb1f7a02a5dde |
-| godot-full-park.png | park | activity capture scene with mapped prototypes | 03fbd1b858ebc5fb9469909b1dfb8a90451fab15e957cf179ce004a44c34a8a4 |
-| godot-full-activity.png | cafe activity close-up | activity animation forced before viewport capture | f0c19e84711541c59ef17292245db74f43489ada73e77e9c765cd50fc8991cb4 |
+| Evidence | Scene | SHA-256 |
+|---|---|---|
+| godot-full-overview.png | 12-scene overview grid | 89840276983009a0926c437cffc73125159e08ee2ee0cf8d724d2c275c1a581d |
+| godot-full-school.png | school | 66aca8c14f8d2cb28954775fea0c8428020adf876d9be6fbb63504d52cac1968 |
+| godot-full-company.png | company | 85be092ccde0fe6e2a0d5942e446b8cdcd2d0ac6f6da42a4c5b114f06ae20892 |
+| godot-full-bar.png | bar | ed2db48e427084c62f82085837d0f9b8af2b0eca572fe45aa62da708704e8492 |
+| godot-full-park.png | park | c0019c1703ca7430d806a9997e99571cc1e7fb17c764008cb72621bbeab1b987 |
+| godot-full-activity.png | cafe activity | c9fb23c7c80ae76fa11cb7c465db7ad7f18c90ba082b304d977142c573c46ad7 |
 
-All six hashes differ. The school capture visibly contains student, teacher, engineer, clerk, and factory-worker sprites. The final activity capture explicitly switches all residents to the `activity` animation before saving the viewport. The scene switcher exposes all 12 scene IDs. `scene_agents`, clock, and recent events are read from the snapshot response. When the endpoint is unavailable, the overlay explicitly says `fixture fallback`.
-
-No simulation or backend state is changed.
+All six hashes were recomputed from the files and are mutually different. The runtime evidence is in `godot-full-runtime.txt` and records `godot_runtime_exit_code=0`.

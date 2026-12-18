@@ -24,12 +24,13 @@ var direction_evidence := false
 var current_scene := "cafe"
 var full_evidence := false
 var full_capture_index := 0
+var capture_pending := ""
 var scene_agents: Array = []
 var scene_events: Array = []
 var scene_metrics := {"tick": 0, "minute": 0, "events": 0, "population": 120, "p95": 0.0}
 const CAPTURE_NAMES := ["godot-cafe-directions.png", "godot-cafe-directions-2.png", "godot-cafe-directions-3.png"]
 const FULL_CAPTURE_NAMES := ["godot-full-overview.png", "godot-full-school.png", "godot-full-company.png", "godot-full-bar.png", "godot-full-park.png", "godot-full-activity.png"]
-const FULL_CAPTURE_SCENES := ["cafe", "school", "company", "bar", "park", "cafe"]
+const FULL_CAPTURE_SCENES := ["overview", "school", "company", "bar", "park", "cafe"]
 const EVIDENCE_DIRECTIONS := ["south", "north", "west", "northwest", "southeast"]
 
 func _ready() -> void:
@@ -50,22 +51,52 @@ func _unhandled_input(event: InputEvent) -> void:
             _switch_scene(SCENE_IDS[key_index])
 
 func _switch_scene(scene_id: String) -> void:
+    if scene_id == "overview":
+        current_scene = scene_id
+        _show_overview_grid()
+        _clear_residents()
+        queue_redraw()
+        return
     if not SCENE_IDS.has(scene_id):
         return
     current_scene = scene_id
+    var grid := get_node_or_null("OverviewGrid")
+    if grid: grid.free()
+    var background := get_node_or_null("SceneBackground") as Sprite2D
+    if background: background.visible = true
     var texture := load("res://assets/" + SCENE_ASSETS[scene_id]) as Texture2D
     if texture:
-        var background := get_node_or_null("SceneBackground") as Sprite2D
         if background:
             background.texture = texture
             background.scale = Vector2(VIEW_SIZE.x / texture.get_width(), VIEW_SIZE.y / texture.get_height())
-    agents.clear()
-    for child in get_children():
-        if child.name.begins_with("Resident_"):
-            child.queue_free()
+    _clear_residents()
     for i in range(min(5, scene_agents.size())):
         _spawn_resident(int(scene_agents[i].get("id", i + 1)), i)
     queue_redraw()
+
+func _clear_residents() -> void:
+    for child in get_children():
+        if child.name.begins_with("Resident_"):
+            child.free()
+    agents.clear()
+
+func _show_overview_grid() -> void:
+    var background := get_node_or_null("SceneBackground") as Sprite2D
+    if background: background.visible = false
+    var grid := Node2D.new()
+    grid.name = "OverviewGrid"
+    add_child(grid)
+    for index in SCENE_IDS.size():
+        var thumb := Sprite2D.new()
+        thumb.texture = load("res://assets/" + SCENE_ASSETS[SCENE_IDS[index]])
+        thumb.position = Vector2(155 + (index % 4) * 280, 145 + (index / 4) * 190)
+        thumb.scale = Vector2(0.22, 0.22)
+        grid.add_child(thumb)
+        var label := Label.new()
+        label.text = "%s  %s" % [SCENE_IDS[index], SCENE_NAMES[SCENE_IDS[index]]]
+        label.position = thumb.position + Vector2(-105, 72)
+        label.add_theme_font_size_override("font_size", 18)
+        grid.add_child(label)
 
 func _process(delta: float) -> void:
     refresh_clock += delta
@@ -78,7 +109,8 @@ func _process(delta: float) -> void:
         var pos := agent.position
         var step := pos.move_toward(target, delta * 72.0)
         var vector := target - pos
-        if vector.length() > 2.0:
+        var activity_state := str(agent.get_meta("activity", "walking")).to_lower()
+        if vector.length() > 2.0 and _is_walking_state(activity_state):
             if direction_evidence:
                 var evidence_id := agents.find(agent)
                 agent.set_meta("direction", EVIDENCE_DIRECTIONS[evidence_id])
@@ -91,6 +123,12 @@ func _process(delta: float) -> void:
             sprite.play()
         else:
             var idle_sprite: AnimatedSprite2D = agent.get_node("AnimatedSprite2D")
+            if _is_walking_state(activity_state):
+                idle_sprite.animation = "south"
+                idle_sprite.play()
+                agent.position = step
+                agent.z_index = int(agent.position.y)
+                continue
             var activity_name := "activity.jpg"
             if str(agent.get_meta("prototype", "barista")) == "barista": activity_name = "character-sheet-test.jpg"
             var activity_texture := load(PROTOTYPE_ROOT + str(agent.get_meta("prototype", "barista")) + "/" + activity_name) as Texture2D
@@ -102,17 +140,22 @@ func _process(delta: float) -> void:
         agent.position = step
         agent.z_index = int(agent.position.y)
     queue_redraw()
-    if not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_clock > 1.5:
+    if capture_pending != "" and capture_clock > 0.8:
+        capture_clock = 0.0
+        var pending_name := capture_pending
+        capture_pending = ""
+        _capture_viewport(pending_name)
+    if not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
-        call_deferred("_capture_viewport", FULL_CAPTURE_NAMES[full_capture_index])
+        capture_pending = FULL_CAPTURE_NAMES[full_capture_index]
         full_capture_index += 1
-        if full_capture_index == FULL_CAPTURE_NAMES.size():
-            call_deferred("_finish_capture_run")
     elif not Engine.is_editor_hint() and not full_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
         capture_clock = 0.0
-        call_deferred("_capture_viewport", CAPTURE_NAMES[capture_index])
+        capture_pending = CAPTURE_NAMES[capture_index]
         capture_index += 1
+    if full_evidence and full_capture_index == FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 0.8:
+        _finish_capture_run()
 
 func _make_background() -> void:
     var sprite := Sprite2D.new()
@@ -220,6 +263,9 @@ func _direction(vector: Vector2) -> String:
     if angle >= -112.5 and angle < -67.5: return "north"
     return "northeast"
 
+func _is_walking_state(activity_state: String) -> bool:
+    return activity_state in ["walking", "walk", "running", "commuting"]
+
 func _on_snapshot(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
     if result != HTTPRequest.RESULT_SUCCESS or response_code != 200:
         using_fixture = true
@@ -238,16 +284,24 @@ func _on_snapshot(result: int, response_code: int, _headers: PackedStringArray, 
         if row.get("place") == current_scene: active_agents.append(row)
     for i in range(min(active_agents.size(), agents.size())):
         var spot := str(active_agents[i].get("spot", ""))
-        if SPOTS.has(spot): agents[i].set_meta("target", SPOTS[spot] * VIEW_SIZE)
-    if current_scene != "cafe":
+        var activity_state := str(active_agents[i].get("currently", active_agents[i].get("activity", "walking"))).to_lower()
+        agents[i].set_meta("activity", activity_state)
+        var label: Label = agents[i].get_child(0)
+        label.text = "#%d  %s · %s" % [int(active_agents[i].get("id", i + 1)), str(agents[i].get_meta("prototype", "barista")), activity_state]
+        if SPOTS.has(spot) and _is_walking_state(activity_state):
+            agents[i].set_meta("target", SPOTS[spot] * VIEW_SIZE)
+        else:
+            agents[i].set_meta("target", agents[i].position)
+    if not full_evidence and current_scene != "cafe":
         _switch_scene(current_scene)
 
 func _draw() -> void:
     var status := "READ-ONLY /snapshot"
     if using_fixture: status += " · fixture fallback"
     draw_string(ThemeDB.fallback_font, Vector2(24, 38), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#fff7e9"))
-    draw_string(ThemeDB.fallback_font, Vector2(24, 64), "CAFE · 5 residents · y-sort · 8 directions", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
-    draw_string(ThemeDB.fallback_font, Vector2(24, 112), "SCENE %s · %s · TICK %s · EVENTS %s · POP %s" % [current_scene.to_upper(), SCENE_NAMES[current_scene], str(scene_metrics.get("tick", 0)), str(scene_metrics.get("events", 0)), str(scene_agents.size())], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
+    draw_string(ThemeDB.fallback_font, Vector2(24, 64), "%s · 5 residents · y-sort · 8 directions" % current_scene.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
+    var scene_name: String = "12场景总览" if current_scene == "overview" else SCENE_NAMES[current_scene]
+    draw_string(ThemeDB.fallback_font, Vector2(24, 112), "SCENE %s · %s · TICK %s · EVENTS %s · POP %s" % [current_scene.to_upper(), scene_name, str(scene_metrics.get("tick", 0)), str(scene_metrics.get("events", 0)), str(scene_agents.size())], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
     draw_string(ThemeDB.fallback_font, Vector2(24, 136), "1-0/-/= 切换 12 场景 · READ-ONLY /snapshot + /events", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
     if direction_evidence:
         draw_string(ThemeDB.fallback_font, Vector2(24, 88), "EVIDENCE · south / north / west / northwest / southeast", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
