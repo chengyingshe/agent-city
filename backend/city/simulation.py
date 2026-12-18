@@ -22,6 +22,10 @@ class CitySimulation:
         self.week_min = {key:100 for key in self.humans[0].needs}
         self.ledger = dict(wages=0., spending=0.)
         self._loop = asyncio.new_event_loop()
+        # world-harness constructs asyncio locks during assembly. Register the
+        # simulation-owned loop before creating the TickEngine so callers that
+        # used asyncio.run() do not leave the process without a current loop.
+        asyncio.set_event_loop(self._loop)
         self._rng = RngService(lambda domain, key: f"{self.seed}:{domain}:{key}")
         self._store, self._bus = MemorySnapshotStore(), MemoryEventBus()
         self.harness = HumanHarness(
