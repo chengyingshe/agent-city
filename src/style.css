@@ -32,6 +32,8 @@ aside article:first-child{margin-top:0}
 #spots span{color:var(--dim);transform:translate(-50%,-160%);background:#11222be0;border-radius:5px;padding:3px}
 .avatar{width:21px;height:21px;padding:0;border:0;border-radius:50%;background:#93decb;color:#10232f;transition:left .65s,top .65s}
 .avatar:hover,.avatar.active{background:#ffcc80;outline:2px solid #fdbf6799;z-index:1}
+.speech{position:absolute;transform:translate(-50%,-190%);max-width:170px;padding:4px 7px;border-radius:8px;background:#fff4d8;color:#2c2630;font-size:11px;pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2}
+.schedule{display:grid;gap:4px}.schedule span{padding:4px 6px;background:#223246;border-radius:5px;font-size:12px}
 #queue{margin-top:10px}
 select{width:100%;background:#0a1b25}
 .need{display:grid;grid-template-columns:34px 1fr 40px;gap:12px;align-items:center;text-align:right;margin-top:13px;color:#bed2dc;font-size:13px}

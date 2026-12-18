@@ -33,7 +33,7 @@ function scene() {
     if(!pin){
       pin=document.createElement('button');
       pin.className='avatar'; pin.id=key; pin.dataset.agent=agent.id;
-      pin.textContent=agent.id; pin.title=agent.name;
+       pin.textContent=agent.id; pin.title=`${agent.name} · ${label(agent.currently || 'visit')}`;
       $('map').append(pin);
     }
     const columns=Math.ceil(Math.sqrt(spot.people.length));
@@ -41,9 +41,15 @@ function scene() {
     const y=Math.floor(index/columns)*22;
     pin.style.left=`clamp(12px,calc(${spot.x*100}% + ${x}px),100% - 12px)`;
     pin.style.top=`clamp(12px,calc(${spot.y*100}% + ${y}px),100% - 12px)`;
-    pin.classList.toggle('active',agent.id===resident);
+     pin.classList.toggle('active',agent.id===resident);
+     pin.dataset.activity=agent.currently || '';
+     pin.setAttribute('aria-label',`${agent.name}，${label(agent.currently || 'visit')}`);
+     let bubble=document.getElementById(`${key}-bubble`);
+     if(!bubble){ bubble=document.createElement('span'); bubble.id=`${key}-bubble`; bubble.className='speech'; $('map').append(bubble); }
+     bubble.textContent=(city.conversations||[]).filter(c=>c.agent_id===agent.id||c.sender===agent.id).slice(-1)[0]?.text || label(agent.currently || 'visit');
+     bubble.style.left=pin.style.left; bubble.style.top=pin.style.top;
   });
-  for(const pin of document.querySelectorAll('.avatar')) if(!present.has(pin.id)) pin.remove();
+   for(const pin of document.querySelectorAll('.avatar')) if(!present.has(pin.id)){ pin.remove(); document.getElementById(`${pin.id}-bubble`)?.remove(); }
   $('queue').innerHTML=`排队 ${place.queue.length} 人 `+place.queue.map(a=>`<button data-agent="${esc(a.id)}">${esc(a.name)}</button>`).join('');
 }
 function profile() {
@@ -55,6 +61,7 @@ function profile() {
    ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
    <h3>记忆摘要</h3><p>${(a.memory_summary||[]).map(esc).join(' · ') || '暂无记忆摘要'}</p>
    <h3>关系</h3><p>${esc(JSON.stringify(a.relations||{}))}</p>
+   <h3>今日计划 <small>v${esc(a.plan_version||0)}</small></h3><div class="schedule">${(a.schedule||[]).slice(0,8).map(s=>`<span>${time(s.start)} ${label(s.activity)} · ${esc(names[s.place]||s.place)}</span>`).join('')}</div>
    <h3>最近对话</h3><p>${(city.conversations||[]).filter(c=>c.agent_id===a.id||c.sender===a.id).slice(-3).map(c=>esc(c.text||c.content||c.description||'')).join(' · ') || '暂无对话记录'}</p>
   <details ${$('profile').querySelector('details')?.open?'open':''}><summary>日程安排</summary>${a.schedule.map(s=>`<p>${time(s.start)} – ${time(s.end)}　${label(s.activity)} · ${esc(names[s.place]||s.place)}</p>`).join('')}</details>`;
 }
