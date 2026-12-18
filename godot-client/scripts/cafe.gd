@@ -193,7 +193,7 @@ func _process(delta: float) -> void:
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
         capture_pending = FULL_CAPTURE_NAMES[full_capture_index]
         full_capture_index += 1
-    elif not Engine.is_editor_hint() and not full_evidence and not tilemap_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
+    elif not Engine.is_editor_hint() and not full_evidence and not tilemap_evidence and not overview_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
         capture_clock = 0.0
         capture_pending = CAPTURE_NAMES[capture_index]
         capture_index += 1
