@@ -20,6 +20,7 @@ var using_fixture := false
 var refresh_clock := 0.0
 var capture_clock := 0.0
 var capture_index := 0
+var tilemap_capture_index := 0
 var direction_evidence := false
 var current_scene := "cafe"
 var full_evidence := false
@@ -34,6 +35,7 @@ const FULL_CAPTURE_NAMES := ["godot-full-overview.png", "godot-full-school.png",
 const FULL_CAPTURE_SCENES := ["overview", "school", "company", "bar", "park", "cafe"]
 const EVIDENCE_DIRECTIONS := ["south", "north", "west", "northwest", "southeast"]
 const MAP_PATH := "res://assets/cafe-map.json"
+const TILEMAP_CAPTURE_NAMES := ["godot-cafe-tilemap-live-1.png", "godot-cafe-tilemap-live-2.png"]
 var cafe_map: Dictionary = {}
 var cafe_astar := AStarGrid2D.new()
 var cafe_collision := {}
@@ -44,6 +46,7 @@ func _ready() -> void:
     direction_evidence = OS.get_environment("GODOT_DIRECTION_EVIDENCE") == "1"
     full_evidence = OS.get_environment("GODOT_FULL_EVIDENCE") == "1"
     tilemap_evidence = OS.get_environment("GODOT_TILEMAP_EVIDENCE") == "1"
+    print("CAFE_EVIDENCE_MODE tilemap=" + str(tilemap_evidence))
     _load_cafe_map()
     _build_cafe_tile_layers()
     _make_background()
@@ -164,16 +167,16 @@ func _process(delta: float) -> void:
         var pending_name := capture_pending
         capture_pending = ""
         _capture_viewport(pending_name)
-    if tilemap_evidence and capture_index == 0 and capture_pending == "" and capture_clock > 1.5:
+    if tilemap_evidence and tilemap_capture_index < TILEMAP_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
-        capture_pending = "godot-cafe-tilemap.png"
-        capture_index = 1
+        capture_pending = TILEMAP_CAPTURE_NAMES[tilemap_capture_index]
+        tilemap_capture_index += 1
     elif not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
         capture_pending = FULL_CAPTURE_NAMES[full_capture_index]
         full_capture_index += 1
-    elif not Engine.is_editor_hint() and not full_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
+    elif not Engine.is_editor_hint() and not full_evidence and not tilemap_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
         capture_clock = 0.0
         capture_pending = CAPTURE_NAMES[capture_index]
         capture_index += 1

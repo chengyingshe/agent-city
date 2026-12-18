@@ -1,0 +1,14 @@
+Godot 4.4 cafe TileMap viewport evidence
+Date: 2026-12-18 Asia/Shanghai
+Runtime: Godot Engine v4.4.stable.official.4c311cbee
+Renderer: Compatibility, OpenGL API 4.1 Metal
+
+Runtime diagnostic:
+CAFE_TILEMAP_DIAGNOSTIC map_valid=true collision_cells=158 routes={"cafe.tables.1->cafe.terrace.2":8,"cafe.terrace.2->cafe.tables.3":15,"cafe.tables.3->cafe.terrace.4":14,"cafe.terrace.4->cafe.tables.5":28,"cafe.tables.5->cafe.tables.1":14}
+all_routes_reachable=true
+
+Viewport captures:
+- godot-cafe-tilemap-live-1.png, 1152x768, sha256 95c32e0a9386234d90aad95550c9353c995160364f5e35c279c80005c628a90c
+- godot-cafe-tilemap-live-2.png, 1152x768, sha256 68fcd6d1a84ea8927604c05ad7edcda876a270a8303fb473a68b8da84309a1f7
+
+The hashes differ. Both frames show the read-only snapshot label, 5 walking residents, TileMap collision count 158, and routes 5/5 reachable. The local backend was not running during capture, so the UI explicitly shows fixture fallback.
