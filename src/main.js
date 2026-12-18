@@ -55,6 +55,7 @@ function profile() {
    ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
    <h3>记忆摘要</h3><p>${(a.memory_summary||[]).map(esc).join(' · ') || '暂无记忆摘要'}</p>
    <h3>关系</h3><p>${esc(JSON.stringify(a.relations||{}))}</p>
+   <h3>最近对话</h3><p>${(city.conversations||[]).filter(c=>c.agent_id===a.id||c.sender===a.id).slice(-3).map(c=>esc(c.text||c.content||c.description||'')).join(' · ') || '暂无对话记录'}</p>
   <details ${$('profile').querySelector('details')?.open?'open':''}><summary>日程安排</summary>${a.schedule.map(s=>`<p>${time(s.start)} – ${time(s.end)}　${label(s.activity)} · ${esc(names[s.place]||s.place)}</p>`).join('')}</details>`;
 }
 function render() {
@@ -75,7 +76,7 @@ function render() {
   profile(); scene();
    $('metrics').innerHTML=[['L1 批次',m.batches],['降级次数',m.fallbacks],['L2 对话',m.dialogues],['成本单位',m.cost_units],['LLM',city.provider?.enabled?city.provider.model:'Demo fallback']].map(([k,v])=>`<div>${k}<strong>${esc(v)}</strong></div>`).join('');
   $('chains').innerHTML=m.chains.slice().reverse().map(c=>`<div class="row">T${esc(c.tick)} <b>#${esc(c.from)} → #${esc(c.to)}</b> 第 ${esc(c.depth)} 层</div>`).join('') || '暂无邀请传播';
-  $('events').innerHTML=journal.slice().reverse().map(e=>`<details><summary>T${esc(e.tick)}　${label(e.type)}　${e.agent_id!=null?'#'+esc(e.agent_id):''} ${esc(names[e.place] || e.place || '')}</summary><code>${esc(JSON.stringify(e))}</code></details>`).join('') || '暂无事件';
+   $('events').innerHTML=journal.slice().reverse().map(e=>`<details><summary>T${esc(e.tick)}　${label(e.type)}　${e.agent_id!=null?'#'+esc(e.agent_id):''} ${esc(names[e.place] || e.place || '')}</summary><p>${esc(e.description||'')}</p><code>${esc(JSON.stringify(e))}</code></details>`).join('') || '暂无事件';
 }
 function controls(){
   $('play').textContent=running?'Ⅱ 暂停':'▶ 运行';
