@@ -2088,6 +2088,16 @@
     {
       "scene_id": "cafe",
       "district": "commercial",
+      "map": {
+        "provider": "godot",
+        "path": "godot-client/assets/cafe-map.json",
+        "tile_size": 32,
+        "width": 36,
+        "height": 24,
+        "layers": ["ground", "walls", "furniture", "foreground", "collision"],
+        "collision_source": "collision",
+        "navigation": "astar_grid_4_connected"
+      },
       "spots": [
         {
           "id": "cafe.tables.1",

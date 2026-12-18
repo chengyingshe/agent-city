@@ -9,3 +9,4 @@ __pycache__/
 vendor/cache/
 data/
 *.sqlite3
+godot-client/.godot/

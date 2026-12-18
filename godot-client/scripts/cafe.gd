@@ -23,6 +23,7 @@ var capture_index := 0
 var direction_evidence := false
 var current_scene := "cafe"
 var full_evidence := false
+var tilemap_evidence := false
 var full_capture_index := 0
 var capture_pending := ""
 var scene_agents: Array = []
@@ -32,10 +33,16 @@ const CAPTURE_NAMES := ["godot-cafe-directions.png", "godot-cafe-directions-2.pn
 const FULL_CAPTURE_NAMES := ["godot-full-overview.png", "godot-full-school.png", "godot-full-company.png", "godot-full-bar.png", "godot-full-park.png", "godot-full-activity.png"]
 const FULL_CAPTURE_SCENES := ["overview", "school", "company", "bar", "park", "cafe"]
 const EVIDENCE_DIRECTIONS := ["south", "north", "west", "northwest", "southeast"]
+const MAP_PATH := "res://assets/cafe-map.json"
+var cafe_map: Dictionary = {}
+var cafe_astar := AStarGrid2D.new()
+var cafe_collision := {}
 
 func _ready() -> void:
     direction_evidence = OS.get_environment("GODOT_DIRECTION_EVIDENCE") == "1"
     full_evidence = OS.get_environment("GODOT_FULL_EVIDENCE") == "1"
+    tilemap_evidence = OS.get_environment("GODOT_TILEMAP_EVIDENCE") == "1"
+    _load_cafe_map()
     _make_background()
     for i in 5: _spawn_resident(i + 1, i)
     request = HTTPRequest.new()
@@ -106,6 +113,13 @@ func _process(delta: float) -> void:
         request.request(API_URL)
     for agent in agents:
         var target: Vector2 = agent.get_meta("target")
+        var route: Array = agent.get_meta("route", [])
+        if current_scene == "cafe" and not route.is_empty():
+            target = route[0]
+            if agent.position.distance_to(target) < 3.0:
+                route.pop_front()
+                agent.set_meta("route", route)
+                if not route.is_empty(): target = route[0]
         var pos := agent.position
         var step := pos.move_toward(target, delta * 72.0)
         var vector := target - pos
@@ -145,7 +159,11 @@ func _process(delta: float) -> void:
         var pending_name := capture_pending
         capture_pending = ""
         _capture_viewport(pending_name)
-    if not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
+    if tilemap_evidence and capture_index == 0 and capture_pending == "" and capture_clock > 1.5:
+        capture_clock = 0.0
+        capture_pending = "godot-cafe-tilemap.png"
+        capture_index = 1
+    elif not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
         capture_pending = FULL_CAPTURE_NAMES[full_capture_index]
@@ -161,6 +179,9 @@ func _make_background() -> void:
     var sprite := Sprite2D.new()
     sprite.name = "SceneBackground"
     sprite.texture = load("res://assets/cafe.jpg")
+    if sprite.texture == null:
+        push_error("cafe background asset could not be loaded")
+        return
     sprite.position = VIEW_SIZE / 2.0
     sprite.scale = Vector2(VIEW_SIZE.x / sprite.texture.get_width(), VIEW_SIZE.y / sprite.texture.get_height())
     sprite.z_index = -100
@@ -172,11 +193,49 @@ func _make_background() -> void:
     tint.z_index = -90
     add_child(tint)
 
+func _load_cafe_map() -> void:
+    var file := FileAccess.open(MAP_PATH, FileAccess.READ)
+    if file == null: return
+    cafe_map = JSON.parse_string(file.get_as_text())
+    if typeof(cafe_map) != TYPE_DICTIONARY: return
+    cafe_collision.clear()
+    for segment in cafe_map.get("layers", {}).get("collision", []):
+        _fill_collision_segment(segment)
+    var size := Vector2i(int(cafe_map.get("width", 36)), int(cafe_map.get("height", 24)))
+    cafe_astar.region = Rect2i(Vector2i.ZERO, size)
+    cafe_astar.cell_size = Vector2(float(cafe_map.get("tile_size", 32)), float(cafe_map.get("tile_size", 32)))
+    cafe_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+    cafe_astar.update()
+    for cell in cafe_collision.keys(): cafe_astar.set_point_solid(cell, true)
+
+func _fill_collision_segment(segment: Array) -> void:
+    if segment.size() != 4: return
+    var from := Vector2i(int(segment[0]), int(segment[1]))
+    var to := Vector2i(int(segment[2]), int(segment[3]))
+    for y in range(min(from.y, to.y), max(from.y, to.y) + 1):
+        for x in range(min(from.x, to.x), max(from.x, to.x) + 1): cafe_collision[Vector2i(x, y)] = true
+
+func _map_point(cell: Vector2i) -> Vector2:
+    return (Vector2(cell) + Vector2(0.5, 0.75)) * float(cafe_map.get("tile_size", 32))
+
+func _route_for(agent: Node2D, destination: Vector2) -> Array:
+    if current_scene != "cafe" or cafe_map.is_empty(): return []
+    var tile_size := float(cafe_map.get("tile_size", 32))
+    var start := Vector2i(floor(agent.position.x / tile_size), floor(agent.position.y / tile_size))
+    var target := Vector2i(floor(destination.x / tile_size), floor(destination.y / tile_size))
+    if cafe_collision.has(target): return []
+    var ids := cafe_astar.get_id_path(start, target)
+    var points: Array = []
+    for id in ids: points.append(_map_point(id))
+    if not points.is_empty(): points.pop_front()
+    return points
+
 func _spawn_resident(id: int, index: int) -> void:
     var body := Node2D.new()
     body.name = "Resident_%02d" % id
     body.position = SPOTS.values()[index % SPOTS.size()] * VIEW_SIZE
     body.set_meta("target", SPOTS.values()[(index + 1) % SPOTS.size()] * VIEW_SIZE)
+    body.set_meta("route", [])
     body.set_meta("direction", "south")
     add_child(body)
     var label := Label.new()
@@ -227,6 +286,7 @@ func _make_frames(prototype: String = "barista") -> SpriteFrames:
         var mirrored: bool = direction in ["northwest", "west", "southwest"]
         if mirrored: source_direction = {"northwest":"northeast", "west":"east", "southwest":"southeast"}[direction]
         var texture: Texture2D = load(sheets[source_direction])
+        if texture == null: continue
         var cell := Vector2(texture.get_width() / 3.0, texture.get_height() / 3.0)
         for frame in 8:
             var atlas := AtlasTexture.new()
@@ -289,13 +349,18 @@ func _on_snapshot(result: int, response_code: int, _headers: PackedStringArray, 
         var label: Label = agents[i].get_child(0)
         label.text = "#%d  %s · %s" % [int(active_agents[i].get("id", i + 1)), str(agents[i].get_meta("prototype", "barista")), activity_state]
         if SPOTS.has(spot) and _is_walking_state(activity_state):
-            agents[i].set_meta("target", SPOTS[spot] * VIEW_SIZE)
+            var destination: Vector2 = SPOTS[spot] * VIEW_SIZE
+            if current_scene == "cafe" and cafe_map.get("spots", {}).has(spot):
+                destination = _map_point(Vector2i(cafe_map["spots"][spot][0], cafe_map["spots"][spot][1]))
+            agents[i].set_meta("target", destination)
+            agents[i].set_meta("route", _route_for(agents[i], destination))
         else:
             agents[i].set_meta("target", agents[i].position)
     if not full_evidence and current_scene != "cafe":
         _switch_scene(current_scene)
 
 func _draw() -> void:
+    if current_scene == "cafe" and not cafe_map.is_empty(): _draw_cafe_tile_layers()
     var status := "READ-ONLY /snapshot"
     if using_fixture: status += " · fixture fallback"
     draw_string(ThemeDB.fallback_font, Vector2(24, 38), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#fff7e9"))
@@ -305,6 +370,22 @@ func _draw() -> void:
     draw_string(ThemeDB.fallback_font, Vector2(24, 136), "1-0/-/= 切换 12 场景 · READ-ONLY /snapshot + /events", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
     if direction_evidence:
         draw_string(ThemeDB.fallback_font, Vector2(24, 88), "EVIDENCE · south / north / west / northwest / southeast", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
+
+func _draw_cafe_tile_layers() -> void:
+    var tile := float(cafe_map.get("tile_size", 32))
+    var width := int(cafe_map.get("width", 36))
+    var height := int(cafe_map.get("height", 24))
+    for y in height:
+        for x in width:
+            var cell := Vector2i(x, y)
+            var color := Color(0.84, 0.67, 0.48, 0.16) if (x + y) % 2 == 0 else Color(0.72, 0.52, 0.34, 0.16)
+            if cafe_collision.has(cell): color = Color(0.35, 0.16, 0.14, 0.72)
+            draw_rect(Rect2(Vector2(x, y) * tile, Vector2(tile, tile)), color)
+    for spot in cafe_map.get("spots", {}).keys():
+        var cell_data: Array = cafe_map["spots"][spot]
+        var center := _map_point(Vector2i(cell_data[0], cell_data[1]))
+        draw_circle(center, 8.0, Color("#f4d35e"))
+        draw_string(ThemeDB.fallback_font, center + Vector2(10, 5), spot.get_slice(".", 2), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color("#3a2720"))
 
 func _capture_viewport(file_name: String) -> void:
     if file_name == "godot-full-activity.png":

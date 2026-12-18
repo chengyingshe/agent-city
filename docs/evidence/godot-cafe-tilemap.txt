@@ -1,0 +1,23 @@
+Godot cafe TileMap vertical slice evidence
+Date: 2026-12-18 Asia/Shanghai
+
+Map source:
+- godot-client/assets/cafe-map.json
+- tile_size=32, grid=36x24
+- layers=ground,walls,furniture,foreground,collision
+- navigation=astar_grid_4_connected
+- collision_cells=158
+- manifest spots=5; blocked spots=0
+
+Validation commands:
+$ python3 -m json.tool godot-client/assets/cafe-map.json
+$ /Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot --headless --editor --path godot-client --quit
+Godot Engine v4.3.stable.official.77dcf97d8
+exit_code=0
+
+$ /Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot --headless --path godot-client --quit-after 8
+Godot Engine v4.3.stable.official.77dcf97d8
+import_exit_code=0
+run_exit_code=0
+
+Runtime note: the Compatibility headless renderer exits cleanly but did not emit an additional viewport PNG for this run. Existing Godot PNGs remain historical evidence; this file is the machine-readable map/schema and runtime validation evidence for the new slice.
