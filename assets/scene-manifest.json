@@ -1,6 +1,7 @@
 {
-  "version": "phase-1",
-  "status": "待生图替换",
+  "version": "godot-spike-1",
+  "status": "已生图",
+  "asset_root": "assets/generated/scenes",
   "canvas": {
     "width": 1600,
     "height": 900,
@@ -1311,7 +1312,8 @@
             "home.bedroom.2"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/home.jpg"
     },
     {
       "scene_id": "school",
@@ -1461,7 +1463,8 @@
             "school.classroom.7"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/school.jpg"
     },
     {
       "scene_id": "company",
@@ -1731,7 +1734,8 @@
             "company.office.11"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/company.jpg"
     },
     {
       "scene_id": "gym",
@@ -1793,7 +1797,8 @@
             "gym.cardio.3"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/gym.jpg"
     },
     {
       "scene_id": "bar",
@@ -1895,7 +1900,8 @@
             "bar.counter.5"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/bar.jpg"
     },
     {
       "scene_id": "hospital",
@@ -1925,7 +1931,8 @@
             "hospital.clinic.1"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/hospital.jpg"
     },
     {
       "scene_id": "factory",
@@ -2075,7 +2082,8 @@
             "factory.assembly.7"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/factory.jpg"
     },
     {
       "scene_id": "cafe",
@@ -2156,7 +2164,8 @@
             "cafe.terrace.4"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/cafe.jpg"
     },
     {
       "scene_id": "park",
@@ -2258,7 +2267,8 @@
             "park.lawn.5"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/park.jpg"
     },
     {
       "scene_id": "supermarket",
@@ -2339,7 +2349,8 @@
             "supermarket.checkout.4"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/supermarket.jpg"
     },
     {
       "scene_id": "library",
@@ -2420,7 +2431,8 @@
             "library.stacks.4"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/library.jpg"
     },
     {
       "scene_id": "station",
@@ -2690,7 +2702,8 @@
             "station.hall.11"
           ]
         }
-      ]
+      ],
+      "path": "assets/generated/scenes/station.jpg"
     }
   ],
   "provider": "muse"

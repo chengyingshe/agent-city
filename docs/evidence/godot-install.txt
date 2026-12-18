@@ -1,0 +1,12 @@
+# Godot / MCP 环境证据
+
+- 官方 Godot 标准版已下载并安装到 `$HOME/Applications/Godot.app`。
+- 实际版本：`4.3.stable.official.77dcf97d8`，架构为 arm64，渲染器为 Compatibility。
+- Godot headless editor 导入校验通过，输出见 `godot-headless-editor.txt`。
+- 任务书指定的 godot-mcp 包可解析为 `@tugcantopaloglu/godot-mcp@3.4.0`，license 为 MIT。
+- 依赖安装到临时 `/tmp/package/node_modules` 后，stdio MCP 服务启动成功。
+- `tools/list` 真实返回 compact 工具 `godot_catalog` 与 `godot_call`。
+- `godot_catalog` 查询 `project` 的真实结果见 `godot-mcp-catalog.txt`，包含 `get_project_info`、`list_project_files`、`run_project` 等操作。
+- Harness host `Config.listConfigs` 可读，但当前暴露的配置目录没有 godot-mcp 的可写 MCP 设置入口。因此未伪造“已写入 Harness 设置”。候选注册 JSON 与具体卡点见 `godot-mcp.txt`。
+- godot-mcp README 要求 Godot 4.4+，本机可取得的官方版本是 4.3。MCP stdio 本身已启动并列出工具，Godot 项目用 4.3 headless/editor 验收。若要满足 MCP README 的版本要求，需要后续安装 4.4+。
+- 未部署服务。运行时只访问本机 FastAPI `http://127.0.0.1:8000/snapshot`，失败时 UI 明示 `fixture fallback`。

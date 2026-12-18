@@ -1,0 +1,6 @@
+[SERVER] Using Godot at: /Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot
+Godot MCP server running on stdio
+{"result":{"tools":[{"name":"godot_catalog","description":"List Godot operations. No arguments: every op name by domain. Pass ops to get their parameters.","inputSchema":{"type":"object","properties":{"ops":{"type":"array","items":{"type":"string"},"description":"Op names to show parameters for"},"query":{"type":"string","description":"Words to find in op names, descriptions and domains"}}}},{"name":"godot_call","description":"Run one Godot operation. Names and parameters come from godot_catalog.","inputSchema":{"type":"object","properties":{"op":{"type":"string"},"params":{"type":"object"}},"required":["op"]}}]},"jsonrpc":"2.0","id":1}
+--- mcp config capability ---
+Candidate Harness config was inspected via host Config/listConfigs. No writable MCP settings entry or godot registration is exposed in this session. Candidate JSON is recorded below.
+{"mcpServers":{"godot":{"command":"node","args":["/tmp/package/build/index.js"],"env":{"GODOT_PATH":"/Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot","GODOT_MCP_TOOL_MODE":"compact","GODOT_MCP_ALLOWED_DIRS":"/Users/shechengying/workspace/start-up-projects/agent-world/agent-city/godot-client"}}}}
