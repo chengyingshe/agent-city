@@ -3,6 +3,8 @@ services:
     build: .
     ports: ["8000:8000"]
   web:
-    build: ./web
+    build:
+      context: .
+      dockerfile: web/Dockerfile
     depends_on: [api]
     ports: ["8080:80"]

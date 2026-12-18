@@ -21,7 +21,9 @@ $('app').innerHTML=`
 
 function scene() {
   const place=places[selected];
-  $('sceneTitle').innerHTML=`${esc(names[selected] || selected)} · ${place.people.length} 人 <small>点位示意 / 待生图替换</small>`;
+  $('sceneTitle').innerHTML=`${esc(names[selected] || selected)} · ${place.people.length} 人 <small>实时 v2 场景地图</small>`;
+  $('map').style.backgroundImage=`linear-gradient(90deg,#07131bcc,#07131a22),url('/assets/maps/${selected}-map-v2.jpg')`;
+  $('map').style.backgroundSize='cover';
   $('spots').innerHTML=place.spots.map(s=>`<span style="left:${100*s.x}%;top:${100*s.y}%" title="${esc(s.id)}">${s.people.length}/${s.capacity}</span>`).join('');
   const present = new Set();
   for(const spot of place.spots) spot.people.forEach((agent,index)=>{
@@ -50,7 +52,9 @@ function profile() {
   $('residents').value=a.id;
   $('profile').innerHTML=`<p>${esc(a.persona.occupation)} · ${esc(a.persona.age)} 岁</p>
   <button data-place="${esc(a.place)}">${esc(names[a.place] || a.place)} ↗</button> ${a.spot?label(a.currently):'排队'}
-  ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
+   ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
+   <h3>记忆摘要</h3><p>${(a.memory_summary||[]).map(esc).join(' · ') || '暂无记忆摘要'}</p>
+   <h3>关系</h3><p>${esc(JSON.stringify(a.relations||{}))}</p>
   <details ${$('profile').querySelector('details')?.open?'open':''}><summary>日程安排</summary>${a.schedule.map(s=>`<p>${time(s.start)} – ${time(s.end)}　${label(s.activity)} · ${esc(names[s.place]||s.place)}</p>`).join('')}</details>`;
 }
 function render() {
@@ -69,7 +73,7 @@ function render() {
   const options=agents.map(a=>`<option value="${esc(a.id)}">#${esc(a.id)}　${esc(a.name)}</option>`).join('');
   if($('residents').innerHTML!==options) $('residents').innerHTML=options;
   profile(); scene();
-  $('metrics').innerHTML=[['L1 批次',m.batches],['降级次数',m.fallbacks],['L2 对话',m.dialogues],['成本单位',m.cost_units]].map(([k,v])=>`<div>${k}<strong>${esc(v)}</strong></div>`).join('');
+   $('metrics').innerHTML=[['L1 批次',m.batches],['降级次数',m.fallbacks],['L2 对话',m.dialogues],['成本单位',m.cost_units],['LLM',city.provider?.enabled?city.provider.model:'Demo fallback']].map(([k,v])=>`<div>${k}<strong>${esc(v)}</strong></div>`).join('');
   $('chains').innerHTML=m.chains.slice().reverse().map(c=>`<div class="row">T${esc(c.tick)} <b>#${esc(c.from)} → #${esc(c.to)}</b> 第 ${esc(c.depth)} 层</div>`).join('') || '暂无邀请传播';
   $('events').innerHTML=journal.slice().reverse().map(e=>`<details><summary>T${esc(e.tick)}　${label(e.type)}　${e.agent_id!=null?'#'+esc(e.agent_id):''} ${esc(names[e.place] || e.place || '')}</summary><code>${esc(JSON.stringify(e))}</code></details>`).join('') || '暂无事件';
 }

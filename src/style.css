@@ -27,7 +27,7 @@ section,aside{min-width:0}
 article{padding:18px;margin:18px 0 0;border-radius:16px}
 aside article:first-child{margin-top:0}
 #metrics{grid-template-columns:1fr 1fr;color:var(--dim);gap:14px}
-#map{position:relative;aspect-ratio:16/9;border:1px solid var(--border);border-radius:10px;background:radial-gradient(#3c6368 1px,transparent 1px) 0 0/18px 18px,linear-gradient(135deg,#143438,#0b1b2a);overflow:auto}
+#map{position:relative;aspect-ratio:16/9;border:1px solid var(--border);border-radius:10px;background:radial-gradient(#3c6368 1px,transparent 1px) 0 0/18px 18px,linear-gradient(135deg,#143438,#0b1b2a);background-position:center;background-size:cover;overflow:auto}
 #spots span,.avatar{position:absolute;transform:translate(-50%,-50%);font:11px monospace}
 #spots span{color:var(--dim);transform:translate(-50%,-160%);background:#11222be0;border-radius:5px;padding:3px}
 .avatar{width:21px;height:21px;padding:0;border:0;border-radius:50%;background:#93decb;color:#10232f;transition:left .65s,top .65s}

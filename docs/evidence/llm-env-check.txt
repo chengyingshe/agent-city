@@ -1,0 +1,9 @@
+LLM evidence check
+
+Command:
+PYTHONPATH=backend:backend/vendor python3 scripts/run_llm_evidence.py
+
+Result:
+{"status": "blocked", "missing": ["CITY_LLM_BASE_URL", "CITY_LLM_API_KEY", "CITY_LLM_MODEL"]}
+
+No model output was claimed. Configure the three environment variables outside the repository, then rerun the script to produce redacted healthz, L1 plan, and L2 dialogue evidence.
