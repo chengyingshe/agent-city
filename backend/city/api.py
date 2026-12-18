@@ -36,7 +36,8 @@ def create_app(simulation=None):
                                dialogues=dialogue.completed,
                                fallbacks=sum(e['type']=='cognition_fallback' for e in sim.events),
                                cost_units=sum(daily.values()) + dialogue.provider_calls,
-                               llm=llm.status(), dialogue=dialogue.stats())
+                               llm=llm.status(), dialogue=dialogue.stats(),
+                               l1_audit=getattr(planner, 'audit', []), l2_audit=dialogue.audit[-50:])
         data['provider'] = llm.status()
         return data
 

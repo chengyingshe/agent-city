@@ -145,7 +145,8 @@ class DialogueService:
                 self.completed += 1
             event = {'type': 'cognition_fallback' if reason else 'dialogue', 'level': 'L2',
                      'tick': tick, 'agent_ids': [a, b], 'status': result.status,
-                     'reason': reason, 'turns': result.turns, 'fallback': result.fallback}
+                     'reason': reason, 'turns': result.turns, 'fallback': result.fallback,
+                     'text': result.text, 'provider': type(self.provider).__name__}
             self.simulation.events.append(event)
             self.audit.append({**event, 'provider_called': called,
                                'prompt_chars': len(prompt) if called else 0,
