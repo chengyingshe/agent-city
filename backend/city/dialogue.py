@@ -84,7 +84,23 @@ class DialogueService:
         # Never pass live city state into the worker. Ignore late responses and
         # refuse further calls while a timed-out provider is still running.
         reply = []
-        context = {'tick': tick, 'agent_ids': pair, 'turns': turns,
+        people = []
+        humans = {h.id: h for h in self.simulation.humans}
+        for agent_id in pair:
+            h = humans.get(agent_id)
+            if h:
+                memory_store = getattr(self.simulation, 'memory', None)
+                memories = memory_store.recall(agent_id, prompt, tick, limit=3) if memory_store else []
+                people.append({'id': h.id, 'name': getattr(h, 'name', f'居民{h.id}'),
+                                'persona': {'occupation': getattr(h, 'occupation', '居民'),
+                                            'age': getattr(h, 'age', None),
+                                            'traits': list(getattr(h, 'traits', ()))},
+                                'needs': dict(getattr(h, 'needs', {})),
+                                'place': getattr(h, 'place', None), 'spot': getattr(h, 'spot', None),
+                                'currently': getattr(h, 'currently', getattr(h, 'activity', None)),
+                                'relations': dict(getattr(h, 'relations', {})),
+                                'memories': [getattr(m, 'content', str(m)) for m in memories]})
+        context = {'tick': tick, 'agent_ids': pair, 'people': people, 'turns': turns,
                    'max_chars': self.limits.max_chars, 'timeout_seconds': self.limits.timeout_seconds}
 
         def invoke():

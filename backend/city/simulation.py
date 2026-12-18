@@ -141,7 +141,22 @@ class CitySimulation:
         return report
 
     def snapshot(self):
-        return {"clock": {"tick": self.tick_no, "minute": (self.tick_no * 5) % 1440}, "agents": [{"id": h.id, "name": h.name, "persona": {"occupation": h.occupation, "age": h.age, "traits": h.traits}, "needs": h.needs, "currently": h.currently, "place": h.place, "spot": h.spot, "schedule": h.schedule} for h in self.humans], "places": self.domain.as_dict(), "events": self.events[-200:]}
+        agents = []
+        for h in self.humans:
+            memories = self.memory.recall(h.id, h.currently or h.place, self.tick_no, limit=5)
+            agents.append({"id": h.id, "name": h.name, "persona": {"occupation": h.occupation, "age": h.age, "traits": h.traits},
+                           "needs": dict(h.needs), "currently": h.currently, "place": h.place, "spot": h.spot,
+                           "schedule": h.schedule, "plan_version": h.plan_version, "relations": dict(h.relations),
+                           "memory_summary": [m.content for m in memories]})
+        events = []
+        for event in self.events[-200:]:
+            row = dict(event)
+            if "description" not in row:
+                name = next((h.name for h in self.humans if h.id == row.get("agent_id")), f"居民{row.get('agent_id', '')}")
+                row["description"] = f"{name} 在 {row.get('place', '城市')} 进行 {row.get('activity', row.get('type', '活动'))}"
+            events.append(row)
+        return {"clock": {"tick": self.tick_no, "minute": (self.tick_no * 5) % 1440}, "agents": agents,
+                "places": self.domain.as_dict(), "events": events, "conversations": [e for e in self.events if e.get("type") == "dialogue"][-50:]}
 
     def trajectory_hash(self):
         return hashlib.sha256(json.dumps(self.trace, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()

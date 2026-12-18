@@ -5,14 +5,16 @@ from .simulation import CitySimulation
 from .batches import Batches, DemoProvider as Planner
 from .dialogue import DialogueService, DemoProvider as Speaker
 from .invite import Invite, TOPIC
+from .llm_provider import OpenAICompatibleProvider
 
 
 def create_app(simulation=None):
     sim = simulation or CitySimulation(seed=42, count=120)
     if simulation is None:
         sim.invite = Invite()
-    planner = Batches(Planner())
-    dialogue = DialogueService(sim, Speaker(), focus_ids={1, 2})
+    llm = OpenAICompatibleProvider.from_env()
+    planner = Batches(llm if llm.enabled else Planner())
+    dialogue = DialogueService(sim, llm if llm.enabled else Speaker(), focus_ids={1, 2})
     app = FastAPI(title='Agent City')
     gate = asyncio.Lock()
     daily = {}
@@ -33,12 +35,14 @@ def create_app(simulation=None):
         data['metrics'] = dict(batches=daily.get(sim.tick_no//288, 0), chains=chains,
                                dialogues=dialogue.completed,
                                fallbacks=sum(e['type']=='cognition_fallback' for e in sim.events),
-                               cost_units=sum(daily.values()) + dialogue.provider_calls)
+                               cost_units=sum(daily.values()) + dialogue.provider_calls,
+                               llm=llm.status(), dialogue=dialogue.stats())
+        data['provider'] = llm.status()
         return data
 
     @app.get('/healthz')
     async def healthz():
-        return {'ok': True, 'llm': False}
+        return {'ok': True, 'llm': llm.enabled, 'model': llm.model if llm.enabled else None}
 
     @app.get('/snapshot')
     async def snapshot():
@@ -46,7 +50,14 @@ def create_app(simulation=None):
 
     @app.get('/events')
     async def events():
-        return sim.events[-200:]
+        rows = []
+        for event in sim.events[-200:]:
+            row = dict(event)
+            if 'description' not in row:
+                name = next((h.name for h in sim.humans if h.id == row.get('agent_id')), f"居民{row.get('agent_id', '')}")
+                row['description'] = f"{name} 在 {row.get('place', '城市')} 进行 {row.get('activity', row.get('type', '活动'))}"
+            rows.append(row)
+        return rows
 
     @app.post('/advance')
     async def advance(ticks: int = Query(1, ge=1, le=288)):

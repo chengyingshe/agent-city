@@ -1,0 +1,12 @@
+Local LLM integration smoke evidence
+Date: 2026-12-19 Asia/Shanghai
+
+The repository runtime had no real provider configuration. Values were checked only for presence, never printed:
+CITY_LLM_BASE_URL=unset
+CITY_LLM_API_KEY=unset
+CITY_LLM_MODEL=unset
+
+Therefore /healthz correctly returned:
+{"ok": true, "llm": false, "model": null}
+
+The configured code path is OpenAI-compatible and remains disabled without all three variables. Demo providers keep L1/L2 local and deterministic. Real llm:true, L1 output, and L2 output evidence require Muse's runtime environment and are intentionally not fabricated here.

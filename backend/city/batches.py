@@ -84,8 +84,10 @@ class Batches:
             elif stats['calls'] >= self.limit:
                 reason = 'budget'
             else:
-                group = [dict(id=h.id, category=category, household=h.home, workplace=h.work_place,
-                              version=versions[h.id], slots=[dict(s) for s in h.schedule]) for h in members]
+                group = [dict(id=h.id, name=h.name, category=category, household=h.home,
+                              workplace=h.work_place, persona=dict(occupation=h.occupation, age=h.age, traits=h.traits),
+                              needs=dict(h.needs), relations=dict(h.relations), version=versions[h.id],
+                              slots=[dict(s) for s in h.schedule]) for h in members]
                 stats['calls'] += 1
                 try:
                     raw = await asyncio.wait_for(self._generate(group, day), self.timeout)

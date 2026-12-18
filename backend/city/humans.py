@@ -23,13 +23,14 @@ def default_schedule(h):
 
 
 def build_humans(count=30):
+    names = ['林晓','周宁','陈默','苏然','顾言','沈悦','许安','唐可','陆川','叶青']
     jobs = [('student','school'), ('teacher','school'), ('engineer','company'),
             ('sales','company'), ('operator','factory'), ('technician','factory'),
             ('designer','company'), ('accountant','company')]
     rows=[]
     for i in range(count):
         job,work=jobs[i%len(jobs)]
-        h=Human(i+1,f'Resident {i+1}',20+i%35,job,f'home.bedroom.{i//3+1}',work,i*5%60,
+        h=Human(i+1,f'{names[i%len(names)]}{i//len(names)+1}',20+i%35,job,f'home.bedroom.{i//3+1}',work,i*5%60,
                 ('curious','social') if i%2 else ('steady','kind'))
         h.spot=h.home
         h.needs.update(energy=68+i%8,hunger=30+i%10)
