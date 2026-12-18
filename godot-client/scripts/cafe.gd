@@ -35,7 +35,9 @@ func _process(delta: float) -> void:
         if vector.length() > 2.0:
             agent.set_meta("direction", _direction(vector))
             var sprite: AnimatedSprite2D = agent.get_node("AnimatedSprite2D")
-            sprite.animation = agent.get_meta("direction")
+            var direction: String = agent.get_meta("direction")
+            sprite.animation = direction
+            sprite.flip_h = direction in ["northwest", "west", "southwest"]
             sprite.play()
         else:
             agent.get_node("AnimatedSprite2D").pause()

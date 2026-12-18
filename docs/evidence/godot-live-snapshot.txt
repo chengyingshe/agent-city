@@ -1,0 +1,3 @@
+FastAPI probe: GET http://127.0.0.1:8000/snapshot returned 120 agents and 12 places.
+Godot runtime window was launched while that local server was running. The scene overlay showed READ-ONLY /snapshot without fixture fallback.
+Screenshot: godot-cafe-live-snapshot.png
