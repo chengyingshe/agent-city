@@ -9,7 +9,7 @@ const SPOTS := {
 }
 const SCENE_IDS := ["home", "school", "company", "gym", "bar", "hospital", "factory", "cafe", "park", "supermarket", "library", "station"]
 const SCENE_NAMES := {"home":"住宅", "school":"学校", "company":"公司", "gym":"健身房", "bar":"酒吧", "hospital":"医院", "factory":"工厂", "cafe":"咖啡馆", "park":"公园", "supermarket":"超市", "library":"图书馆", "station":"车站"}
-const SCENE_ASSETS := {"home":"home-map-v2.jpg", "school":"school-map-v2.jpg", "company":"company-map-v2.jpg", "gym":"gym-map-v2.jpg", "bar":"bar-map-v2.jpg", "hospital":"hospital-map-v2.jpg", "factory":"factory-map-v2.jpg", "cafe":"cafe-map-v2.jpg", "park":"park-map-v2.jpg", "supermarket":"supermarket-map-v2.jpg", "library":"library-map-v2.jpg", "station":"station-map-v2.jpg"}
+const SCENE_ASSETS := {"home":"assets/maps/home-map-v2.jpg", "school":"assets/maps/school-map-v2.jpg", "company":"assets/maps/company-map-v2.jpg", "gym":"assets/maps/gym-map-v2.jpg", "bar":"assets/maps/bar-map-v2.jpg", "hospital":"assets/maps/hospital-map-v2.jpg", "factory":"assets/maps/factory-map-v2.jpg", "cafe":"assets/maps/cafe-map-v2.jpg", "park":"assets/maps/park-map-v2.jpg", "supermarket":"assets/maps/supermarket-map-v2.jpg", "library":"assets/maps/library-map-v2.jpg", "station":"assets/maps/station-map-v2.jpg"}
 const SCENE_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const COLORS := [Color("#ffffff"), Color("#d9ecff"), Color("#ffe2e2"), Color("#e5ffd7"), Color("#f1ddff")]
 const OCCUPATION_PROTOTYPES := {"student":"student", "teacher":"teacher", "engineer":"engineer", "doctor":"doctor", "bartender":"bartender", "operator":"factory-worker", "technician":"factory-worker", "trainer":"trainer", "designer":"office-worker", "accountant":"clerk"}
@@ -26,6 +26,7 @@ var current_scene := "cafe"
 var full_evidence := false
 var tilemap_evidence := false
 var collision_debug := false
+var overview_evidence := false
 var full_capture_index := 0
 var capture_pending := ""
 var scene_agents: Array = []
@@ -48,10 +49,13 @@ func _ready() -> void:
     full_evidence = OS.get_environment("GODOT_FULL_EVIDENCE") == "1"
     tilemap_evidence = OS.get_environment("GODOT_TILEMAP_EVIDENCE") == "1"
     collision_debug = OS.get_environment("GODOT_COLLISION_DEBUG") == "1"
+    overview_evidence = OS.get_environment("GODOT_OVERVIEW_EVIDENCE") == "1"
     print("CAFE_EVIDENCE_MODE tilemap=" + str(tilemap_evidence))
     _load_cafe_map()
     _build_cafe_tile_layers()
     _make_background()
+    if overview_evidence:
+        _switch_scene("overview")
     for i in 5: _spawn_resident(i + 1, i)
     request = HTTPRequest.new()
     add_child(request)
@@ -75,17 +79,19 @@ func _switch_scene(scene_id: String) -> void:
     if scene_id == "overview":
         current_scene = scene_id
         _show_overview_grid()
+        _set_tile_layers_visible(false)
         _clear_residents()
         queue_redraw()
         return
     if not SCENE_IDS.has(scene_id):
         return
     current_scene = scene_id
+    _set_tile_layers_visible(scene_id == "cafe")
     var grid := get_node_or_null("OverviewGrid")
     if grid: grid.free()
     var background := get_node_or_null("SceneBackground") as Sprite2D
     if background: background.visible = true
-    var texture := load("res://assets/" + SCENE_ASSETS[scene_id]) as Texture2D
+    var texture := load("res://" + SCENE_ASSETS[scene_id]) as Texture2D
     if texture:
         if background:
             background.texture = texture
@@ -109,7 +115,7 @@ func _show_overview_grid() -> void:
     add_child(grid)
     for index in SCENE_IDS.size():
         var thumb := Sprite2D.new()
-        thumb.texture = load("res://assets/" + SCENE_ASSETS[SCENE_IDS[index]])
+        thumb.texture = load("res://" + SCENE_ASSETS[SCENE_IDS[index]])
         thumb.position = Vector2(155 + (index % 4) * 280, 145 + (index / 4) * 190)
         thumb.scale = Vector2(0.22, 0.22)
         grid.add_child(thumb)
@@ -174,10 +180,14 @@ func _process(delta: float) -> void:
         var pending_name := capture_pending
         capture_pending = ""
         _capture_viewport(pending_name)
-    if tilemap_evidence and tilemap_capture_index < TILEMAP_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
+    if tilemap_evidence and tilemap_capture_index < 1 and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
-        capture_pending = TILEMAP_CAPTURE_NAMES[tilemap_capture_index]
-        tilemap_capture_index += 1
+        capture_pending = "godot-cafe-v2-collision-on.png" if collision_debug else "godot-cafe-v2-collision-off.png"
+        tilemap_capture_index = 1
+    elif overview_evidence and capture_index == 0 and capture_pending == "" and capture_clock > 1.5:
+        capture_clock = 0.0
+        capture_pending = "godot-city-v2-overview.png"
+        capture_index = 1
     elif not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
@@ -193,7 +203,7 @@ func _process(delta: float) -> void:
 func _make_background() -> void:
     var sprite := Sprite2D.new()
     sprite.name = "SceneBackground"
-    sprite.texture = load("res://assets/cafe.jpg")
+    sprite.texture = load("res://" + SCENE_ASSETS["cafe"])
     if sprite.texture == null:
         push_error("cafe background asset could not be loaded")
         return
@@ -262,6 +272,13 @@ func _set_collision_debug_visibility() -> void:
     if layer: layer.visible = collision_debug
     var bodies := get_node_or_null("CafeCollisionBodies") as Node2D
     if bodies: bodies.visible = collision_debug
+
+func _set_tile_layers_visible(visible: bool) -> void:
+    for node_name in ["CafeGround", "CafeWalls", "CafeFurniture", "CafeCollision", "CafeCollisionBodies"]:
+        var node := get_node_or_null(node_name) as CanvasItem
+        if node:
+            node.visible = visible
+    _set_collision_debug_visibility()
 
 func _add_tile_layer(node_name: String, layer_z: int, tileset: TileSet, tile_column: int) -> void:
     var layer := TileMapLayer.new()
