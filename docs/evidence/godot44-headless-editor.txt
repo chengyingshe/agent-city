@@ -1,0 +1,18 @@
+Godot Engine v4.4.stable.official.4c311cbee - https://godotengine.org
+
+[1;31mERROR:[0;91m Do not use progress dialog (task) while flushing the message queue or using call_deferred()!
+[0;90m   at: add_task (editor/progress_dialog.cpp:183)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true. Returning: canceled
+[0;90m   at: task_step (editor/progress_dialog.cpp:217)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true. Returning: canceled
+[0;90m   at: task_step (editor/progress_dialog.cpp:217)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true. Returning: canceled
+[0;90m   at: task_step (editor/progress_dialog.cpp:217)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true. Returning: canceled
+[0;90m   at: task_step (editor/progress_dialog.cpp:217)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true. Returning: canceled
+[0;90m   at: task_step (editor/progress_dialog.cpp:217)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true. Returning: canceled
+[0;90m   at: task_step (editor/progress_dialog.cpp:217)[0m
+[1;31mERROR:[0;91m Condition "!tasks.has(p_task)" is true.
+[0;90m   at: end_task (editor/progress_dialog.cpp:240)[0m

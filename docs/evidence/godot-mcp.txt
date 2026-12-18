@@ -1,6 +1,31 @@
-[SERVER] Using Godot at: /Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot
-Godot MCP server running on stdio
-{"result":{"tools":[{"name":"godot_catalog","description":"List Godot operations. No arguments: every op name by domain. Pass ops to get their parameters.","inputSchema":{"type":"object","properties":{"ops":{"type":"array","items":{"type":"string"},"description":"Op names to show parameters for"},"query":{"type":"string","description":"Words to find in op names, descriptions and domains"}}}},{"name":"godot_call","description":"Run one Godot operation. Names and parameters come from godot_catalog.","inputSchema":{"type":"object","properties":{"op":{"type":"string"},"params":{"type":"object"}},"required":["op"]}}]},"jsonrpc":"2.0","id":1}
---- mcp config capability ---
-Candidate Harness config was inspected via host Config/listConfigs. No writable MCP settings entry or godot registration is exposed in this session. Candidate JSON is recorded below.
-{"mcpServers":{"godot":{"command":"node","args":["/tmp/package/build/index.js"],"env":{"GODOT_PATH":"/Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot","GODOT_MCP_TOOL_MODE":"compact","GODOT_MCP_ALLOWED_DIRS":"/Users/shechengying/workspace/start-up-projects/agent-world/agent-city/godot-client"}}}}
+Godot MCP verification
+
+Package: @tugcantopaloglu/godot-mcp@3.4.0
+License: MIT
+Godot path used for the final validation:
+  /Users/shechengying/Applications/Godot44-unpack/Godot.app/Contents/MacOS/Godot
+
+Actual stdio result:
+  Godot MCP server running on stdio
+  tools/list => godot_catalog, godot_call
+  godot_catalog query=project => project operations including run_project, get_project_info, list_project_files, run_project_tests, get_project_diagnostics, read_file, write_file
+
+Harness registration result:
+  Host Config.listConfigs was callable for read-only discovery.
+  No writable MCP settings entry was exposed by this session.
+  Therefore no claim is made that this server is registered in Harness settings.
+
+Manual registration once a writable MCP settings UI/API is available:
+{
+  "mcpServers": {
+    "godot": {
+      "command": "node",
+      "args": ["/absolute/path/to/godot-mcp/build/index.js"],
+      "env": {
+        "GODOT_PATH": "/Users/shechengying/Applications/Godot44-unpack/Godot.app/Contents/MacOS/Godot",
+        "GODOT_MCP_TOOL_MODE": "compact",
+        "GODOT_MCP_ALLOWED_DIRS": "/absolute/path/to/agent-city/godot-client"
+      }
+    }
+  }
+}

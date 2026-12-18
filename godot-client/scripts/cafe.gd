@@ -12,6 +12,9 @@ var agents: Array[Node2D] = []
 var request: HTTPRequest
 var using_fixture := false
 var refresh_clock := 0.0
+var capture_clock := 0.0
+var capture_index := 0
+const CAPTURE_NAMES := ["godot-cafe-south.png", "godot-cafe-east.png", "godot-cafe-north.png"]
 
 func _ready() -> void:
     _make_background()
@@ -24,6 +27,7 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
     refresh_clock += delta
+    capture_clock += delta
     if refresh_clock > 2.0 and not request.get_http_client_status() == HTTPClient.STATUS_REQUESTING:
         refresh_clock = 0.0
         request.request(API_URL)
@@ -44,6 +48,10 @@ func _process(delta: float) -> void:
         agent.position = step
         agent.z_index = int(agent.position.y)
     queue_redraw()
+    if not Engine.is_editor_hint() and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
+        capture_clock = 0.0
+        call_deferred("_capture_viewport", CAPTURE_NAMES[capture_index])
+        capture_index += 1
 
 func _make_background() -> void:
     var sprite := Sprite2D.new()
@@ -68,7 +76,8 @@ func _spawn_resident(id: int, index: int) -> void:
     add_child(body)
     var label := Label.new()
     label.text = "#%d" % id
-    label.position = Vector2(-16, 48)
+    label.position = Vector2(-28, 88)
+    label.add_theme_font_size_override("font_size", 24)
     label.add_theme_color_override("font_color", COLORS[index])
     label.add_theme_color_override("font_shadow_color", Color.BLACK)
     label.add_theme_constant_override("shadow_offset_x", 2)
@@ -77,7 +86,7 @@ func _spawn_resident(id: int, index: int) -> void:
     var animated := AnimatedSprite2D.new()
     animated.name = "AnimatedSprite2D"
     animated.sprite_frames = _make_frames()
-    animated.scale = Vector2(0.12, 0.12)
+    animated.scale = Vector2(0.42, 0.42)
     animated.modulate = COLORS[index]
     animated.material = _magenta_key_material()
     body.add_child(animated)
@@ -85,7 +94,7 @@ func _spawn_resident(id: int, index: int) -> void:
 
 func _magenta_key_material() -> ShaderMaterial:
     var shader := Shader.new()
-    shader.code = "shader_type canvas_item;\nvoid fragment(){ vec4 c=texture(TEXTURE,UV); float chroma=distance(c.rgb,vec3(1.0,0.0,1.0)); if(c.r>0.72 && c.b>0.72 && c.g<0.42 && chroma<0.72){ discard; } COLOR=vec4(c.rgb,c.a); }"
+    shader.code = "shader_type canvas_item;\nvoid fragment(){ vec4 c=texture(TEXTURE,UV); float magenta=max(c.r,c.b)-c.g; if(c.r>0.68 && c.b>0.68 && c.g<0.55 && magenta>0.30){ discard; } float edge=smoothstep(0.08,0.42,magenta); vec3 despilled=vec3(mix(c.r,c.g,edge*0.72),c.g,mix(c.b,c.g,edge*0.72)); COLOR=vec4(despilled,c.a); }"
     var material := ShaderMaterial.new()
     material.shader = shader
     return material
@@ -143,3 +152,10 @@ func _draw() -> void:
     if using_fixture: status += " · fixture fallback"
     draw_string(ThemeDB.fallback_font, Vector2(24, 38), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#fff7e9"))
     draw_string(ThemeDB.fallback_font, Vector2(24, 64), "CAFE · 5 residents · y-sort · 8 directions", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
+
+func _capture_viewport(file_name: String) -> void:
+    var image := get_viewport().get_texture().get_image()
+    var destination := ProjectSettings.globalize_path("res://../docs/evidence/" + file_name)
+    image.save_png(destination)
+    if not using_fixture:
+        image.save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-cafe-live-snapshot.png"))
