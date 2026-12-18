@@ -1,0 +1,4 @@
+godot_runtime_exit_code=0
+api_process_exit_code=143
+Godot Engine v4.4.stable.official.4c311cbee - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M5

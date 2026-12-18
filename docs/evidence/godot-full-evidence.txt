@@ -1,18 +1,18 @@
 # Full-scene viewport evidence
 
-Godot 4.4 runtime used with `GODOT_FULL_EVIDENCE=1` and a live local FastAPI `/snapshot` server. The client remained read-only. The overlay reported `READ-ONLY /snapshot` without fixture fallback.
+Re-captured on HEAD `d9d61b0` after the prototype and activity SpriteFrames loader changes. Godot 4.4 ran with `GODOT_FULL_EVIDENCE=1` and a live local FastAPI `/snapshot` server. The client remained read-only and the overlay reported `READ-ONLY /snapshot` without fixture fallback.
 
 Captures are 1152x768 PNGs generated inside Godot with `get_viewport().get_texture().get_image().save_png`.
 
-| Evidence | Scene | SHA-256 |
-|---|---|---|
-| godot-full-overview.png | cafe overview/navigation | f9ee262235bf976f40420a91ef425ce0a6d7925e5c28489814a710ff90d1f9b8 |
-| godot-full-school.png | school | ece60218fc6e43ffb1296566d9b171006eda3b13a2423efb3b471fbfb8dccfa7 |
-| godot-full-company.png | company | 618fe9d3d1fcbc7aa0143f0f17d40dc96718fa8aaa0af15c6f31473b7d620e1a |
-| godot-full-bar.png | bar | 96fde1b41b7772723f08e4407eaa466363084e871fd38809e15f520aa11c20be |
-| godot-full-park.png | park | c6936208a54271011edf57963ad0ceff62530690407f20ff3176e11666a71ceb |
-| godot-full-activity.png | cafe activity close-up | cbb6b60c9c935ead3ff4b5543ec8222bf5de358adbebbf04ca4f04eb97ad21d0 |
+| Evidence | Scene | Visible prototype/activity evidence | SHA-256 |
+|---|---|---|---|
+| godot-full-overview.png | cafe overview | student, teacher, engineer, clerk, factory-worker walk sprites | f41853349949d91f8c1bebfcd1b253ca8df10490a02a5a7a25537bf5ebc8b5ad |
+| godot-full-school.png | school | student, teacher, engineer, clerk, factory-worker walk sprites | 7d8434f86fd80bec1371cecd4140290d1cdd4b2b7aa742779bf549080ec2730e |
+| godot-full-company.png | company | mapped prototype sprites and labels | 6459ab3a519711830314eaeb8b4e50bec80511fbaed536c6ea1f2cc32efb66d1 |
+| godot-full-bar.png | bar | mapped prototype sprites and labels | ac43c2a8c8291eeb535b41aeb0dc2ea20ba3d488f9a6b6df71adb1f7a02a5dde |
+| godot-full-park.png | park | activity capture scene with mapped prototypes | 03fbd1b858ebc5fb9469909b1dfb8a90451fab15e957cf179ce004a44c34a8a4 |
+| godot-full-activity.png | cafe activity close-up | activity animation forced before viewport capture | f0c19e84711541c59ef17292245db74f43489ada73e77e9c765cd50fc8991cb4 |
 
-All six hashes differ. The scene switcher exposes all 12 scene IDs by keyboard. `scene_agents`, clock and recent events are read from the snapshot response. When the endpoint is unavailable, the overlay explicitly says `fixture fallback`.
+All six hashes differ. The school capture visibly contains student, teacher, engineer, clerk, and factory-worker sprites. The final activity capture explicitly switches all residents to the `activity` animation before saving the viewport. The scene switcher exposes all 12 scene IDs. `scene_agents`, clock, and recent events are read from the snapshot response. When the endpoint is unavailable, the overlay explicitly says `fixture fallback`.
 
-Known scope of this spike: the current Godot runtime renders the supplied barista walk sheets for the visual prototype while mapping each snapshot occupation to a registered prototype ID and label. The v2 activity sheets and prototype paths are registered in `assets/scene-manifest.json` for the next sprite-loader iteration. No simulation or backend state is changed.
+No simulation or backend state is changed.

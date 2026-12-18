@@ -91,7 +91,9 @@ func _process(delta: float) -> void:
             sprite.play()
         else:
             var idle_sprite: AnimatedSprite2D = agent.get_node("AnimatedSprite2D")
-            var activity_texture := load(PROTOTYPE_ROOT + str(agent.get_meta("prototype", "barista")) + "/activity.jpg") as Texture2D
+            var activity_name := "activity.jpg"
+            if str(agent.get_meta("prototype", "barista")) == "barista": activity_name = "character-sheet-test.jpg"
+            var activity_texture := load(PROTOTYPE_ROOT + str(agent.get_meta("prototype", "barista")) + "/" + activity_name) as Texture2D
             if activity_texture and idle_sprite.sprite_frames.has_animation("activity"):
                 idle_sprite.animation = "activity"
                 idle_sprite.play()
@@ -105,6 +107,8 @@ func _process(delta: float) -> void:
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
         call_deferred("_capture_viewport", FULL_CAPTURE_NAMES[full_capture_index])
         full_capture_index += 1
+        if full_capture_index == FULL_CAPTURE_NAMES.size():
+            call_deferred("_finish_capture_run")
     elif not Engine.is_editor_hint() and not full_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
         capture_clock = 0.0
         call_deferred("_capture_viewport", CAPTURE_NAMES[capture_index])
@@ -190,7 +194,9 @@ func _make_frames(prototype: String = "barista") -> SpriteFrames:
     frames.add_animation("activity")
     frames.set_animation_speed("activity", 2.0)
     frames.set_animation_loop("activity", true)
-    var activity_texture: Texture2D = load(root + "activity.jpg")
+    var activity_name := "activity.jpg"
+    if prototype == "barista": activity_name = "character-sheet-test.jpg"
+    var activity_texture: Texture2D = load(root + activity_name)
     if activity_texture:
         var activity_cell := Vector2(activity_texture.get_width() / 3.0, activity_texture.get_height() / 3.0)
         for frame in 8:
@@ -199,6 +205,9 @@ func _make_frames(prototype: String = "barista") -> SpriteFrames:
             activity_atlas.region = Rect2((frame % 3) * activity_cell.x, (frame / 3) * activity_cell.y, activity_cell.x, activity_cell.y)
             frames.add_frame("activity", activity_atlas, 1.0)
     return frames
+
+func _finish_capture_run() -> void:
+    get_tree().quit()
 
 func _direction(vector: Vector2) -> String:
     var angle := rad_to_deg(vector.angle())
@@ -244,6 +253,12 @@ func _draw() -> void:
         draw_string(ThemeDB.fallback_font, Vector2(24, 88), "EVIDENCE · south / north / west / northwest / southeast", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
 
 func _capture_viewport(file_name: String) -> void:
+    if file_name == "godot-full-activity.png":
+        for agent in agents:
+            var activity_sprite: AnimatedSprite2D = agent.get_node("AnimatedSprite2D")
+            if activity_sprite.sprite_frames.has_animation("activity"):
+                activity_sprite.animation = "activity"
+                activity_sprite.play()
     var image := get_viewport().get_texture().get_image()
     var destination := ProjectSettings.globalize_path("res://../docs/evidence/" + file_name)
     image.save_png(destination)
