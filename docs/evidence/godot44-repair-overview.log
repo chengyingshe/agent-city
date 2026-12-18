@@ -1,0 +1,19 @@
+Godot Engine v4.4.stable.official.4c311cbee - https://godotengine.org
+OpenGL API 4.1 Metal - 91.7 - Compatibility - Using Device: Apple - Apple M5
+
+CAFE_EVIDENCE_MODE tilemap=false
+SCENE_ROUTE_DIAGNOSTIC scene=cafe collision_cells=698 routes={ "cafe.tables.1->cafe.terrace.2": 17, "cafe.terrace.2->cafe.tables.3": 21 }
+SCENE_ROUTE_DIAGNOSTIC scene=home collision_cells=228 routes={ "home.bedroom.1->home.bedroom.2": 6, "home.bedroom.2->home.bedroom.3": 6 }
+SCENE_ROUTE_DIAGNOSTIC scene=school collision_cells=228 routes={ "school.classroom.1->school.courtyard.2": 15, "school.courtyard.2->school.classroom.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=company collision_cells=228 routes={ "company.office.1->company.meeting.2": 13, "company.meeting.2->company.office.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=gym collision_cells=228 routes={ "gym.cardio.1->gym.strength.2": 13, "gym.strength.2->gym.cardio.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=bar collision_cells=228 routes={ "bar.counter.1->bar.booth.2": 15, "bar.booth.2->bar.counter.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=hospital collision_cells=228 routes={ "hospital.clinic.1->hospital.ward.2": 25 }
+SCENE_ROUTE_DIAGNOSTIC scene=factory collision_cells=228 routes={ "factory.assembly.1->factory.packing.2": 15, "factory.packing.2->factory.assembly.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=park collision_cells=228 routes={ "park.lawn.1->park.trail.2": 15, "park.trail.2->park.lawn.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=supermarket collision_cells=228 routes={ "supermarket.aisle.1->supermarket.checkout.2": 15, "supermarket.checkout.2->supermarket.aisle.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=library collision_cells=228 routes={ "library.reading.1->library.stacks.2": 15, "library.stacks.2->library.reading.3": 13 }
+SCENE_ROUTE_DIAGNOSTIC scene=station collision_cells=228 routes={ "station.hall.1->station.platform.2": 13, "station.platform.2->station.hall.3": 13 }
+CAFE_TILEMAP_DIAGNOSTIC map_valid=true collision_cells=698 routes={ "cafe.tables.1->cafe.terrace.2": 17, "cafe.terrace.2->cafe.tables.3": 21, "cafe.tables.3->cafe.terrace.4": 9, "cafe.terrace.4->cafe.tables.5": 31, "cafe.tables.5->cafe.tables.1": 9 }
+CAFE_VIEWPORT_CAPTURE file=godot-city-v2-overview.png status=0 size=1152x768
+overview_exit_code=0

@@ -1,0 +1,13 @@
+Godot 4.4 scene route diagnostics
+tes={ "home.bedroom.1->home.bedroom.2": 6, "home.bedroom.2->home.bedroom.3": 6 } reachable=2/2
+scene=school collision_cells=228 routes={ "school.classroom.1->school.courtyard.2": 15, "school.courtyard.2->school.classroom.3": 13 } reachable=2/2
+scene=company collision_cells=228 routes={ "company.office.1->company.meeting.2": 13, "company.meeting.2->company.office.3": 13 } reachable=2/2
+scene=gym collision_cells=228 routes={ "gym.cardio.1->gym.strength.2": 13, "gym.strength.2->gym.cardio.3": 13 } reachable=2/2
+scene=bar collision_cells=228 routes={ "bar.counter.1->bar.booth.2": 15, "bar.booth.2->bar.counter.3": 13 } reachable=2/2
+scene=hospital collision_cells=228 routes={ "hospital.clinic.1->hospital.ward.2": 25 } reachable=1/1
+scene=factory collision_cells=228 routes={ "factory.assembly.1->factory.packing.2": 15, "factory.packing.2->factory.assembly.3": 13 } reachable=2/2
+scene=park collision_cells=228 routes={ "park.lawn.1->park.trail.2": 15, "park.trail.2->park.lawn.3": 13 } reachable=2/2
+scene=supermarket collision_cells=228 routes={ "supermarket.aisle.1->supermarket.checkout.2": 15, "supermarket.checkout.2->supermarket.aisle.3": 13 } reachable=2/2
+scene=library collision_cells=228 routes={ "library.reading.1->library.stacks.2": 15, "library.stacks.2->library.reading.3": 13 } reachable=2/2
+scene=station collision_cells=228 routes={ "station.hall.1->station.platform.2": 13, "station.platform.2->station.hall.3": 13 } reachable=2/2
+scene=park collision_cells=228 routes={ "park.lawn.1->park.trail.2": 15, "park.trail.2->park.lawn.3": 13 } reachable=2/2

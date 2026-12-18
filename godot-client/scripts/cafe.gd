@@ -27,6 +27,9 @@ var full_evidence := false
 var tilemap_evidence := false
 var collision_debug := false
 var overview_evidence := false
+var scene_evidence := false
+var scene_capture_index := 0
+var requested_scene := ""
 var full_capture_index := 0
 var capture_pending := ""
 var scene_agents: Array = []
@@ -38,7 +41,14 @@ const FULL_CAPTURE_SCENES := ["overview", "school", "company", "bar", "park", "c
 const EVIDENCE_DIRECTIONS := ["south", "north", "west", "northwest", "southeast"]
 const MAP_PATH := "res://assets/cafe-map.json"
 const TILEMAP_CAPTURE_NAMES := ["godot-cafe-tilemap-live-1.png", "godot-cafe-tilemap-live-2.png"]
+const SCENE_EVIDENCE_SCENES := ["school", "company", "bar", "park"]
+const SCENE_EVIDENCE_NAMES := ["godot-school-v2-route.png", "godot-company-v2-route.png", "godot-bar-v2-route.png", "godot-park-v2-route.png"]
 var cafe_map: Dictionary = {}
+var scene_maps: Dictionary = {}
+var active_map: Dictionary = {}
+var active_astar := AStarGrid2D.new()
+var active_collision := {}
+var active_path_lengths: Dictionary = {}
 var cafe_astar := AStarGrid2D.new()
 var cafe_collision := {}
 var cafe_path_lengths: Dictionary = {}
@@ -50,19 +60,29 @@ func _ready() -> void:
     tilemap_evidence = OS.get_environment("GODOT_TILEMAP_EVIDENCE") == "1"
     collision_debug = OS.get_environment("GODOT_COLLISION_DEBUG") == "1"
     overview_evidence = OS.get_environment("GODOT_OVERVIEW_EVIDENCE") == "1"
+    scene_evidence = OS.get_environment("GODOT_SCENE_EVIDENCE") == "1"
+    requested_scene = OS.get_environment("GODOT_SCENE_ID")
     print("CAFE_EVIDENCE_MODE tilemap=" + str(tilemap_evidence))
+    _load_scene_maps()
     _load_cafe_map()
+    _activate_scene_map("cafe")
+    _validate_all_scene_routes()
     _build_cafe_tile_layers()
     _make_background()
     if overview_evidence:
         _switch_scene("overview")
-    for i in 5: _spawn_resident(i + 1, i)
+    elif requested_scene != "" and SCENE_IDS.has(requested_scene):
+        _switch_scene(requested_scene)
+    else:
+        for i in 5: _spawn_resident(i + 1, i)
     request = HTTPRequest.new()
     add_child(request)
     request.request_completed.connect(_on_snapshot)
     request.request(API_URL)
     _validate_cafe_routes()
     queue_redraw()
+    if requested_scene != "":
+        capture_pending = "godot-%s-v2-route.png" % requested_scene
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
@@ -86,6 +106,7 @@ func _switch_scene(scene_id: String) -> void:
     if not SCENE_IDS.has(scene_id):
         return
     current_scene = scene_id
+    _activate_scene_map(scene_id)
     _set_tile_layers_visible(scene_id == "cafe")
     var grid := get_node_or_null("OverviewGrid")
     if grid: grid.free()
@@ -97,8 +118,10 @@ func _switch_scene(scene_id: String) -> void:
             background.texture = texture
             background.scale = Vector2(VIEW_SIZE.x / texture.get_width(), VIEW_SIZE.y / texture.get_height())
     _clear_residents()
-    for i in range(min(5, scene_agents.size())):
-        _spawn_resident(int(scene_agents[i].get("id", i + 1)), i)
+    for i in range(5):
+        var resident_id := i + 1
+        if i < scene_agents.size(): resident_id = int(scene_agents[i].get("id", resident_id))
+        _spawn_resident(resident_id, i)
     queue_redraw()
 
 func _clear_residents() -> void:
@@ -113,6 +136,10 @@ func _show_overview_grid() -> void:
     var grid := Node2D.new()
     grid.name = "OverviewGrid"
     add_child(grid)
+    var counts := {}
+    for row in scene_agents:
+        var place := str(row.get("place", "unknown"))
+        counts[place] = int(counts.get(place, 0)) + 1
     for index in SCENE_IDS.size():
         var thumb := Sprite2D.new()
         thumb.texture = load("res://" + SCENE_ASSETS[SCENE_IDS[index]])
@@ -120,7 +147,7 @@ func _show_overview_grid() -> void:
         thumb.scale = Vector2(0.22, 0.22)
         grid.add_child(thumb)
         var label := Label.new()
-        label.text = "%s  %s" % [SCENE_IDS[index], SCENE_NAMES[SCENE_IDS[index]]]
+        label.text = "%s  %s · %d人" % [SCENE_IDS[index], SCENE_NAMES[SCENE_IDS[index]], int(counts.get(SCENE_IDS[index], 0))]
         label.position = thumb.position + Vector2(-105, 72)
         label.add_theme_font_size_override("font_size", 18)
         grid.add_child(label)
@@ -134,7 +161,7 @@ func _process(delta: float) -> void:
     for agent in agents:
         var target: Vector2 = agent.get_meta("target")
         var route: Array = agent.get_meta("route", [])
-        if current_scene == "cafe" and not route.is_empty():
+        if not route.is_empty():
             target = route[0]
             if agent.position.distance_to(target) < 3.0:
                 route.pop_front()
@@ -188,16 +215,25 @@ func _process(delta: float) -> void:
         capture_clock = 0.0
         capture_pending = "godot-city-v2-overview.png"
         capture_index = 1
+    elif scene_evidence and scene_capture_index < SCENE_EVIDENCE_SCENES.size() and capture_pending == "" and capture_clock > 1.5:
+        capture_clock = 0.0
+        _switch_scene(SCENE_EVIDENCE_SCENES[scene_capture_index])
+        capture_pending = SCENE_EVIDENCE_NAMES[scene_capture_index]
+        scene_capture_index += 1
     elif not Engine.is_editor_hint() and full_evidence and full_capture_index < FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 1.5:
         capture_clock = 0.0
         _switch_scene(FULL_CAPTURE_SCENES[full_capture_index])
         capture_pending = FULL_CAPTURE_NAMES[full_capture_index]
         full_capture_index += 1
-    elif not Engine.is_editor_hint() and not full_evidence and not tilemap_evidence and not overview_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
+    elif not Engine.is_editor_hint() and not full_evidence and not tilemap_evidence and not overview_evidence and not scene_evidence and capture_index < CAPTURE_NAMES.size() and capture_clock > 1.0:
         capture_clock = 0.0
         capture_pending = CAPTURE_NAMES[capture_index]
         capture_index += 1
     if full_evidence and full_capture_index == FULL_CAPTURE_NAMES.size() and capture_pending == "" and capture_clock > 0.8:
+        _finish_capture_run()
+    if requested_scene != "" and capture_pending == "" and capture_clock > 1.0:
+        _finish_capture_run()
+    if scene_evidence and scene_capture_index == SCENE_EVIDENCE_SCENES.size() and capture_pending == "" and capture_clock > 1.0:
         _finish_capture_run()
 
 func _make_background() -> void:
@@ -233,6 +269,56 @@ func _load_cafe_map() -> void:
     cafe_astar.update()
     for cell in cafe_collision.keys(): cafe_astar.set_point_solid(cell, true)
     cafe_map_valid = true
+
+func _load_scene_maps() -> void:
+    for scene_id in SCENE_IDS:
+        var path := "res://assets/scene-maps/%s-map.json" % scene_id
+        var file := FileAccess.open(path, FileAccess.READ)
+        if file:
+            var parsed = JSON.parse_string(file.get_as_text())
+            if typeof(parsed) == TYPE_DICTIONARY:
+                scene_maps[scene_id] = parsed
+
+func _activate_scene_map(scene_id: String) -> void:
+    active_map = scene_maps.get(scene_id, cafe_map if scene_id == "cafe" else {})
+    active_collision.clear()
+    active_path_lengths.clear()
+    if active_map.is_empty(): return
+    for segment in active_map.get("layers", {}).get("collision", []):
+        _fill_active_collision(segment)
+    active_astar = AStarGrid2D.new()
+    active_astar.region = Rect2i(Vector2i.ZERO, Vector2i(int(active_map.get("width", 48)), int(active_map.get("height", 32))))
+    var tile_size := float(active_map.get("tile_size", 32))
+    active_astar.cell_size = Vector2(tile_size, tile_size)
+    active_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+    active_astar.update()
+    for cell in active_collision.keys(): active_astar.set_point_solid(cell, true)
+    var spots: Dictionary = active_map.get("spots", {})
+    var keys: Array = spots.keys()
+    for i in range(min(2, max(0, keys.size() - 1))):
+        var a: Array = spots[keys[i]]
+        var b: Array = spots[keys[i + 1]]
+        active_path_lengths["%s->%s" % [keys[i], keys[i + 1]]] = active_astar.get_id_path(Vector2i(a[0], a[1]), Vector2i(b[0], b[1])).size()
+    print("SCENE_ROUTE_DIAGNOSTIC scene=%s collision_cells=%d routes=%s" % [scene_id, active_collision.size(), str(active_path_lengths)])
+    var report_path := ProjectSettings.globalize_path("res://../docs/evidence/godot-scene-route-diagnostics.txt")
+    var report := FileAccess.open(report_path, FileAccess.READ_WRITE)
+    if report == null: report = FileAccess.open(report_path, FileAccess.WRITE)
+    if report:
+        report.seek_end()
+        report.store_string("scene=%s collision_cells=%d routes=%s reachable=%d/%d\n" % [scene_id, active_collision.size(), str(active_path_lengths), _active_reachable_count(), active_path_lengths.size()])
+
+func _validate_all_scene_routes() -> void:
+    var report_path := ProjectSettings.globalize_path("res://../docs/evidence/godot-scene-route-diagnostics.txt")
+    var report := FileAccess.open(report_path, FileAccess.WRITE)
+    if report: report.store_string("Godot 4.4 scene route diagnostics\n")
+    for scene_id in SCENE_IDS:
+        if scene_id == "cafe": continue
+        _activate_scene_map(scene_id)
+
+func _fill_active_collision(segment: Array) -> void:
+    if segment.size() != 4: return
+    for y in range(min(int(segment[1]), int(segment[3])), max(int(segment[1]), int(segment[3])) + 1):
+        for x in range(min(int(segment[0]), int(segment[2])), max(int(segment[0]), int(segment[2])) + 1): active_collision[Vector2i(x, y)] = true
 
 func _build_cafe_tile_layers() -> void:
     if not cafe_map_valid: return
@@ -344,15 +430,15 @@ func _fill_collision_segment(segment: Array) -> void:
         for x in range(min(from.x, to.x), max(from.x, to.x) + 1): cafe_collision[Vector2i(x, y)] = true
 
 func _map_point(cell: Vector2i) -> Vector2:
-    return (Vector2(cell) + Vector2(0.5, 0.75)) * float(cafe_map.get("tile_size", 32))
+    return (Vector2(cell) + Vector2(0.5, 0.75)) * float(active_map.get("tile_size", 32))
 
 func _route_for(agent: Node2D, destination: Vector2) -> Array:
-    if current_scene != "cafe" or cafe_map.is_empty(): return []
-    var tile_size := float(cafe_map.get("tile_size", 32))
+    if active_map.is_empty(): return []
+    var tile_size := float(active_map.get("tile_size", 32))
     var start := Vector2i(floor(agent.position.x / tile_size), floor(agent.position.y / tile_size))
     var target := Vector2i(floor(destination.x / tile_size), floor(destination.y / tile_size))
-    if cafe_collision.has(target): return []
-    var ids := cafe_astar.get_id_path(start, target)
+    if active_collision.has(target): return []
+    var ids := active_astar.get_id_path(start, target)
     var points: Array = []
     for id in ids: points.append(_map_point(id))
     if not points.is_empty(): points.pop_front()
@@ -361,7 +447,8 @@ func _route_for(agent: Node2D, destination: Vector2) -> Array:
 func _spawn_resident(id: int, index: int) -> void:
     var body := Node2D.new()
     body.name = "Resident_%02d" % id
-    var spot_ids: Array = SPOTS.keys()
+    var spot_ids: Array = active_map.get("spots", {}).keys()
+    if spot_ids.is_empty(): spot_ids = SPOTS.keys()
     var initial_spot: String = spot_ids[index % spot_ids.size()]
     var next_spot: String = spot_ids[(index + 1) % spot_ids.size()]
     body.position = _spot_position(initial_spot)
@@ -398,8 +485,8 @@ func _spawn_resident(id: int, index: int) -> void:
     agents.append(body)
 
 func _spot_position(spot_id: String) -> Vector2:
-    if cafe_map.get("spots", {}).has(spot_id):
-        var cell: Array = cafe_map["spots"][spot_id]
+    if active_map.get("spots", {}).has(spot_id):
+        var cell: Array = active_map["spots"][spot_id]
         return _map_point(Vector2i(cell[0], cell[1]))
     return SPOTS.get(spot_id, Vector2(0.5, 0.5)) * VIEW_SIZE
 
@@ -483,6 +570,9 @@ func _on_snapshot(result: int, response_code: int, _headers: PackedStringArray, 
     scene_events = parsed.get("events", [])
     scene_metrics = parsed.get("clock", {"tick": 0, "minute": 0})
     scene_metrics["events"] = scene_events.size()
+    if current_scene == "overview":
+        _show_overview_grid()
+        _clear_residents()
     var active_agents: Array = []
     for row in scene_agents:
         if row.get("place") == current_scene: active_agents.append(row)
@@ -492,26 +582,27 @@ func _on_snapshot(result: int, response_code: int, _headers: PackedStringArray, 
         agents[i].set_meta("activity", activity_state)
         var label: Label = agents[i].get_child(0)
         label.text = "#%d  %s · %s" % [int(active_agents[i].get("id", i + 1)), str(agents[i].get_meta("prototype", "barista")), activity_state]
-        if SPOTS.has(spot) and _is_walking_state(activity_state):
-            var destination: Vector2 = SPOTS[spot] * VIEW_SIZE
-            if current_scene == "cafe" and cafe_map.get("spots", {}).has(spot):
-                destination = _map_point(Vector2i(cafe_map["spots"][spot][0], cafe_map["spots"][spot][1]))
+        if _is_walking_state(activity_state):
+            var destination: Vector2 = _spot_position(spot)
             agents[i].set_meta("target", destination)
             agents[i].set_meta("route", _route_for(agents[i], destination))
         else:
             agents[i].set_meta("target", agents[i].position)
-    if not full_evidence and current_scene != "cafe":
-        _switch_scene(current_scene)
+        if not full_evidence and current_scene != "cafe" and current_scene != "overview":
+            _switch_scene(current_scene)
 
 func _draw() -> void:
     if current_scene == "cafe" and not cafe_map.is_empty(): _draw_cafe_tile_layers()
     var status := "READ-ONLY /snapshot"
     if using_fixture: status += " · fixture fallback"
     draw_string(ThemeDB.fallback_font, Vector2(24, 38), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#fff7e9"))
-    draw_string(ThemeDB.fallback_font, Vector2(24, 64), "%s · 5 residents · y-sort · 8 directions" % current_scene.to_upper(), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
+    var resident_text := "12 场景总览 · 居民仅按场景人数统计" if current_scene == "overview" else "%s · 5 residents · y-sort · 8 directions" % current_scene.to_upper()
+    draw_string(ThemeDB.fallback_font, Vector2(24, 64), resident_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
     var scene_name: String = "12场景总览" if current_scene == "overview" else SCENE_NAMES[current_scene]
     draw_string(ThemeDB.fallback_font, Vector2(24, 112), "SCENE %s · %s · TICK %s · EVENTS %s · POP %s" % [current_scene.to_upper(), scene_name, str(scene_metrics.get("tick", 0)), str(scene_metrics.get("events", 0)), str(scene_agents.size())], HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
     draw_string(ThemeDB.fallback_font, Vector2(24, 136), "1-0/-/= 切换 12 场景 · READ-ONLY /snapshot + /events", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
+    if current_scene != "overview" and not active_map.is_empty():
+        draw_string(ThemeDB.fallback_font, Vector2(24, 160), "GRID %sx%s · COLLISION %d · ROUTES %d/%d REACHABLE" % [str(active_map.get("width", 0)), str(active_map.get("height", 0)), active_collision.size(), _active_reachable_count(), active_path_lengths.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
     if current_scene == "cafe" and cafe_map_valid:
         draw_string(ThemeDB.fallback_font, Vector2(24, 160), "TILEMAP 32px · COLLISION %d · ROUTES %d/%d REACHABLE" % [cafe_collision.size(), _reachable_route_count(), cafe_path_lengths.size()], HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color("#fff7e9"))
     if direction_evidence:
@@ -536,6 +627,12 @@ func _draw_cafe_tile_layers() -> void:
 func _reachable_route_count() -> int:
     var count := 0
     for value in cafe_path_lengths.values():
+        if int(value) > 0: count += 1
+    return count
+
+func _active_reachable_count() -> int:
+    var count := 0
+    for value in active_path_lengths.values():
         if int(value) > 0: count += 1
     return count
 
