@@ -1313,7 +1313,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/home.jpg"
+      "path": "assets/generated/maps/home-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/home.jpg", "status": "superseded"}
     },
     {
       "scene_id": "school",
@@ -1464,7 +1465,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/school.jpg"
+      "path": "assets/generated/maps/school-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/school.jpg", "status": "superseded"}
     },
     {
       "scene_id": "company",
@@ -1735,7 +1737,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/company.jpg"
+      "path": "assets/generated/maps/company-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/company.jpg", "status": "superseded"}
     },
     {
       "scene_id": "gym",
@@ -1798,7 +1801,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/gym.jpg"
+      "path": "assets/generated/maps/gym-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/gym.jpg", "status": "superseded"}
     },
     {
       "scene_id": "bar",
@@ -1901,7 +1905,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/bar.jpg"
+      "path": "assets/generated/maps/bar-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/bar.jpg", "status": "superseded"}
     },
     {
       "scene_id": "hospital",
@@ -1932,7 +1937,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/hospital.jpg"
+      "path": "assets/generated/maps/hospital-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/hospital.jpg", "status": "superseded"}
     },
     {
       "scene_id": "factory",
@@ -2083,7 +2089,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/factory.jpg"
+      "path": "assets/generated/maps/factory-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/factory.jpg", "status": "superseded"}
     },
     {
       "scene_id": "cafe",
@@ -2092,8 +2099,8 @@
         "provider": "godot",
         "path": "godot-client/assets/cafe-map.json",
         "tile_size": 32,
-        "width": 36,
-        "height": 24,
+        "width": 48,
+        "height": 32,
         "layers": ["ground", "walls", "furniture", "foreground", "collision"],
         "collision_source": "collision",
         "navigation": "astar_grid_4_connected"
@@ -2175,7 +2182,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/cafe.jpg"
+      "path": "assets/generated/maps/cafe-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/cafe.jpg", "status": "superseded"}
     },
     {
       "scene_id": "park",
@@ -2278,7 +2286,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/park.jpg"
+      "path": "assets/generated/maps/park-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/park.jpg", "status": "superseded"}
     },
     {
       "scene_id": "supermarket",
@@ -2360,7 +2369,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/supermarket.jpg"
+      "path": "assets/generated/maps/supermarket-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/supermarket.jpg", "status": "superseded"}
     },
     {
       "scene_id": "library",
@@ -2442,7 +2452,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/library.jpg"
+      "path": "assets/generated/maps/library-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/library.jpg", "status": "superseded"}
     },
     {
       "scene_id": "station",
@@ -2713,7 +2724,8 @@
           ]
         }
       ],
-      "path": "assets/generated/scenes/station.jpg"
+      "path": "assets/generated/maps/station-map-v2.jpg",
+      "legacy_asset": {"path": "assets/generated/scenes/station.jpg", "status": "superseded"}
     }
   ],
   "provider": "muse",

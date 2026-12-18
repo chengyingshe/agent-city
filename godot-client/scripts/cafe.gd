@@ -9,7 +9,7 @@ const SPOTS := {
 }
 const SCENE_IDS := ["home", "school", "company", "gym", "bar", "hospital", "factory", "cafe", "park", "supermarket", "library", "station"]
 const SCENE_NAMES := {"home":"住宅", "school":"学校", "company":"公司", "gym":"健身房", "bar":"酒吧", "hospital":"医院", "factory":"工厂", "cafe":"咖啡馆", "park":"公园", "supermarket":"超市", "library":"图书馆", "station":"车站"}
-const SCENE_ASSETS := {"home":"home.jpg", "school":"school.jpg", "company":"company.jpg", "gym":"gym.jpg", "bar":"bar.jpg", "hospital":"hospital.jpg", "factory":"factory.jpg", "cafe":"cafe.jpg", "park":"park.jpg", "supermarket":"supermarket.jpg", "library":"library.jpg", "station":"station.jpg"}
+const SCENE_ASSETS := {"home":"home-map-v2.jpg", "school":"school-map-v2.jpg", "company":"company-map-v2.jpg", "gym":"gym-map-v2.jpg", "bar":"bar-map-v2.jpg", "hospital":"hospital-map-v2.jpg", "factory":"factory-map-v2.jpg", "cafe":"cafe-map-v2.jpg", "park":"park-map-v2.jpg", "supermarket":"supermarket-map-v2.jpg", "library":"library-map-v2.jpg", "station":"station-map-v2.jpg"}
 const SCENE_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const COLORS := [Color("#ffffff"), Color("#d9ecff"), Color("#ffe2e2"), Color("#e5ffd7"), Color("#f1ddff")]
 const OCCUPATION_PROTOTYPES := {"student":"student", "teacher":"teacher", "engineer":"engineer", "doctor":"doctor", "bartender":"bartender", "operator":"factory-worker", "technician":"factory-worker", "trainer":"trainer", "designer":"office-worker", "accountant":"clerk"}
@@ -25,6 +25,7 @@ var direction_evidence := false
 var current_scene := "cafe"
 var full_evidence := false
 var tilemap_evidence := false
+var collision_debug := false
 var full_capture_index := 0
 var capture_pending := ""
 var scene_agents: Array = []
@@ -46,6 +47,7 @@ func _ready() -> void:
     direction_evidence = OS.get_environment("GODOT_DIRECTION_EVIDENCE") == "1"
     full_evidence = OS.get_environment("GODOT_FULL_EVIDENCE") == "1"
     tilemap_evidence = OS.get_environment("GODOT_TILEMAP_EVIDENCE") == "1"
+    collision_debug = OS.get_environment("GODOT_COLLISION_DEBUG") == "1"
     print("CAFE_EVIDENCE_MODE tilemap=" + str(tilemap_evidence))
     _load_cafe_map()
     _build_cafe_tile_layers()
@@ -60,6 +62,11 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
     if event is InputEventKey and event.pressed and not event.echo:
+        if event.keycode == KEY_C and current_scene == "cafe":
+            collision_debug = not collision_debug
+            _set_collision_debug_visibility()
+            queue_redraw()
+            return
         var key_index := SCENE_KEYS.find(event.keycode)
         if key_index >= 0 and key_index < SCENE_IDS.size():
             _switch_scene(SCENE_IDS[key_index])
@@ -248,6 +255,13 @@ func _build_cafe_tile_layers() -> void:
         get_node("CafeFurniture").set_cell(Vector2i(cell_data[0], cell_data[1]), 0, Vector2i(2, 0))
     for cell in cafe_collision.keys(): get_node("CafeCollision").set_cell(cell, 0, Vector2i(3, 0))
     _build_cafe_collision_bodies(tile_size)
+    _set_collision_debug_visibility()
+
+func _set_collision_debug_visibility() -> void:
+    var layer := get_node_or_null("CafeCollision") as TileMapLayer
+    if layer: layer.visible = collision_debug
+    var bodies := get_node_or_null("CafeCollisionBodies") as Node2D
+    if bodies: bodies.visible = collision_debug
 
 func _add_tile_layer(node_name: String, layer_z: int, tileset: TileSet, tile_column: int) -> void:
     var layer := TileMapLayer.new()
@@ -494,7 +508,7 @@ func _draw_cafe_tile_layers() -> void:
         for x in width:
             var cell := Vector2i(x, y)
             var color := Color(0.84, 0.67, 0.48, 0.16) if (x + y) % 2 == 0 else Color(0.72, 0.52, 0.34, 0.16)
-            if cafe_collision.has(cell): color = Color(0.35, 0.16, 0.14, 0.72)
+            if collision_debug and cafe_collision.has(cell): color = Color(0.35, 0.16, 0.14, 0.72)
             draw_rect(Rect2(Vector2(x, y) * tile, Vector2(tile, tile)), color)
     for spot in cafe_map.get("spots", {}).keys():
         var cell_data: Array = cafe_map["spots"][spot]
