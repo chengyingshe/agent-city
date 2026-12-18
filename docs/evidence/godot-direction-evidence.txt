@@ -1,0 +1,22 @@
+# Direction evidence
+
+Godot 4.4 direction evidence mode was enabled with `GODOT_DIRECTION_EVIDENCE=1`.
+It is a presentation-only capture mode. The normal snapshot path remains unchanged when the variable is absent.
+
+The same 1152x768 viewport contains five residents with forced animation directions in index order:
+
+1. Resident #1 — south
+2. Resident #2 — north
+3. Resident #3 — west (mirrored east sheet)
+4. Resident #4 — northwest (mirrored northeast sheet)
+5. Resident #5 — southeast
+
+Viewport files were produced by `get_viewport().get_texture().get_image().save_png`, with no desktop capture.
+
+| file | sha256 |
+|---|---|
+| godot-cafe-directions.png | 7766b299bc41603d0ab40a0a80aefee441b776a5ef9a2e552c29dcdc3b8c40f6 |
+| godot-cafe-directions-2.png | 2e4212685d2ff4ee5c9acb387b9c59b9208b605d9f8e3c0d949ec2bcc1d47c2a |
+| godot-cafe-directions-3.png | 8d21f74e9a26dacd58d543cd7bd8be5c6478a8b8b8c25da62401f9947a30a38b |
+
+All three files are PNG, 1152x768, and have different SHA-256 values. The overlay identifies the forced direction set.

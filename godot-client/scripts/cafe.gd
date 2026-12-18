@@ -14,9 +14,12 @@ var using_fixture := false
 var refresh_clock := 0.0
 var capture_clock := 0.0
 var capture_index := 0
-const CAPTURE_NAMES := ["godot-cafe-south.png", "godot-cafe-east.png", "godot-cafe-north.png"]
+var direction_evidence := false
+const CAPTURE_NAMES := ["godot-cafe-directions.png", "godot-cafe-directions-2.png", "godot-cafe-directions-3.png"]
+const EVIDENCE_DIRECTIONS := ["south", "north", "west", "northwest", "southeast"]
 
 func _ready() -> void:
+    direction_evidence = OS.get_environment("GODOT_DIRECTION_EVIDENCE") == "1"
     _make_background()
     for i in 5: _spawn_resident(i + 1, i)
     request = HTTPRequest.new()
@@ -37,7 +40,11 @@ func _process(delta: float) -> void:
         var step := pos.move_toward(target, delta * 72.0)
         var vector := target - pos
         if vector.length() > 2.0:
-            agent.set_meta("direction", _direction(vector))
+            if direction_evidence:
+                var evidence_id := agents.find(agent)
+                agent.set_meta("direction", EVIDENCE_DIRECTIONS[evidence_id])
+            else:
+                agent.set_meta("direction", _direction(vector))
             var sprite: AnimatedSprite2D = agent.get_node("AnimatedSprite2D")
             var direction: String = agent.get_meta("direction")
             sprite.animation = direction
@@ -152,6 +159,8 @@ func _draw() -> void:
     if using_fixture: status += " · fixture fallback"
     draw_string(ThemeDB.fallback_font, Vector2(24, 38), status, HORIZONTAL_ALIGNMENT_LEFT, -1, 20, Color("#fff7e9"))
     draw_string(ThemeDB.fallback_font, Vector2(24, 64), "CAFE · 5 residents · y-sort · 8 directions", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color("#fff7e9"))
+    if direction_evidence:
+        draw_string(ThemeDB.fallback_font, Vector2(24, 88), "EVIDENCE · south / north / west / northwest / southeast", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color("#fff7e9"))
 
 func _capture_viewport(file_name: String) -> void:
     var image := get_viewport().get_texture().get_image()
