@@ -13,6 +13,7 @@ const SCENE_ASSETS := {"home":"home.jpg", "school":"school.jpg", "company":"comp
 const SCENE_KEYS := [KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL]
 const COLORS := [Color("#ffffff"), Color("#d9ecff"), Color("#ffe2e2"), Color("#e5ffd7"), Color("#f1ddff")]
 const OCCUPATION_PROTOTYPES := {"student":"student", "teacher":"teacher", "engineer":"engineer", "doctor":"doctor", "bartender":"bartender", "operator":"factory-worker", "technician":"factory-worker", "trainer":"trainer", "designer":"office-worker", "accountant":"clerk"}
+const PROTOTYPE_ROOT := "res://assets/characters/"
 var agents: Array[Node2D] = []
 var request: HTTPRequest
 var using_fixture := false
@@ -146,7 +147,7 @@ func _spawn_resident(id: int, index: int) -> void:
     body.add_child(label)
     var animated := AnimatedSprite2D.new()
     animated.name = "AnimatedSprite2D"
-    animated.sprite_frames = _make_frames()
+    animated.sprite_frames = _make_frames(prototype)
     animated.scale = Vector2(0.42, 0.42)
     animated.modulate = COLORS[index]
     animated.material = _magenta_key_material()
@@ -160,10 +161,11 @@ func _magenta_key_material() -> ShaderMaterial:
     material.shader = shader
     return material
 
-func _make_frames() -> SpriteFrames:
+func _make_frames(prototype: String = "barista") -> SpriteFrames:
     var frames := SpriteFrames.new()
     frames.remove_animation("default")
-    var sheets := {"south":"res://assets/walkcycle-s.jpg", "southeast":"res://assets/walkcycle-se.jpg", "northeast":"res://assets/walkcycle-ne.jpg", "north":"res://assets/walkcycle-n.jpg", "east":"res://assets/walkcycle-right-test.jpg"}
+    var root := PROTOTYPE_ROOT + prototype + "/"
+    var sheets := {"south":root + ("walkcycle-s.jpg" if prototype == "barista" else "walk-s.jpg"), "southeast":root + ("walkcycle-se.jpg" if prototype == "barista" else "walk-se.jpg"), "northeast":root + ("walkcycle-ne.jpg" if prototype == "barista" else "walk-ne.jpg"), "north":root + ("walkcycle-n.jpg" if prototype == "barista" else "walk-n.jpg"), "east":root + ("walkcycle-right-test.jpg" if prototype == "barista" else "walk-e.jpg")}
     for direction in ["south", "southeast", "east", "northeast", "north", "northwest", "west", "southwest"]:
         frames.add_animation(direction)
         frames.set_animation_speed(direction, 8.0)
