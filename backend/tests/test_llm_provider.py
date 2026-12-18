@@ -37,3 +37,20 @@ def test_l1_and_l2_parse_openai_compatible_payload(monkeypatch):
     assert captured[0][0].endswith('/chat/completions')
     assert captured[0][1] == 'Bearer secret'
     assert captured[0][3]['model'] == 'city-model'
+
+
+def test_invalid_timeout_env_falls_back_to_safe_default(monkeypatch):
+    monkeypatch.setenv('CITY_LLM_TIMEOUT', 'bad')
+    assert OpenAICompatibleProvider.from_env().timeout == 2.0
+
+
+def test_malformed_completion_is_rejected(monkeypatch):
+    provider = OpenAICompatibleProvider('https://llm.test/v1', 'secret', 'city-model')
+    class Response:
+        def __enter__(self): return self
+        def __exit__(self, *args): return False
+        def read(self): return b'{"choices": []}'
+    monkeypatch.setattr('city.llm_provider.request.urlopen', lambda *args, **kwargs: Response())
+    import pytest
+    with pytest.raises(ValueError, match='invalid-chat-completion-response'):
+        provider._complete('system', 'user')

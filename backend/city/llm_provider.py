@@ -17,8 +17,12 @@ class OpenAICompatibleProvider:
 
     @classmethod
     def from_env(cls):
+        try:
+            timeout = float(os.getenv("CITY_LLM_TIMEOUT", "2"))
+        except ValueError:
+            timeout = 2.0
         return cls(os.getenv("CITY_LLM_BASE_URL", ""), os.getenv("CITY_LLM_API_KEY", ""),
-                   os.getenv("CITY_LLM_MODEL", ""), float(os.getenv("CITY_LLM_TIMEOUT", "2")))
+                   os.getenv("CITY_LLM_MODEL", ""), timeout)
 
     def status(self):
         return {"enabled": self.enabled, "model": self.model if self.enabled else None}
@@ -32,10 +36,18 @@ class OpenAICompatibleProvider:
         req = request.Request(self.base_url + "/chat/completions", data=payload,
                               headers={"Authorization": "Bearer " + self.api_key,
                                        "Content-Type": "application/json"}, method="POST")
+        if self.timeout <= 0:
+            raise RuntimeError("invalid-llm-timeout")
         with request.urlopen(req, timeout=self.timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
+        try:
+            content = data["choices"][0]["message"]["content"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise ValueError("invalid-chat-completion-response") from exc
         self.calls += 1
-        return str(data["choices"][0]["message"]["content"])
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("empty-chat-completion-content")
+        return content
 
     async def generate(self, group, *, day):
         import asyncio
@@ -48,6 +60,8 @@ class OpenAICompatibleProvider:
             f"第{day}天。居民上下文如下，请保留个性、需求和关系的合理性并微调日程：{context}",
         )
         parsed = json.loads(raw)
+        if not isinstance(parsed, dict):
+            raise ValueError("invalid-plan-json")
         return {int(k): v for k, v in parsed.items()}
 
     def respond(self, prompt, context):
