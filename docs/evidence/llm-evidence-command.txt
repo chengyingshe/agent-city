@@ -1,0 +1,9 @@
+LLM evidence command
+
+Run only in an environment that already has the real provider configuration. The script never prints CITY_LLM_API_KEY or model response text.
+
+```bash
+PYTHONPATH=backend:backend/vendor python3 scripts/run_llm_evidence.py
+```
+
+With missing configuration it exits 2 and prints only the missing variable names. With a configured provider it prints healthz llm/model, plan count/provider status, dialogue event type/level, and `redacted: true`.
