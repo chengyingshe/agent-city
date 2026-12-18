@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-city.local/schema/map-data-v1.json",
+  "title": "Agent City map data",
+  "type": "object",
+  "required": ["version", "tile_size", "width", "height", "layers", "spots", "navigation"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "tile_size": {"type": "integer", "minimum": 1},
+    "width": {"type": "integer", "minimum": 1},
+    "height": {"type": "integer", "minimum": 1},
+    "layers": {
+      "type": "object",
+      "required": ["ground", "walls", "furniture", "collision"],
+      "properties": {
+        "ground": {"const": "all"},
+        "walls": {"$ref": "#/$defs/segments"},
+        "furniture": {"type": "array", "items": {"$ref": "#/$defs/cell"}},
+        "foreground": {"type": "array", "items": {"$ref": "#/$defs/cell"}},
+        "collision": {"$ref": "#/$defs/segments"}
+      },
+      "additionalProperties": false
+    },
+    "spots": {"type": "object", "additionalProperties": {"$ref": "#/$defs/cell"}},
+    "navigation": {"type": "string", "enum": ["astar_grid_4_connected"]}
+  },
+  "$defs": {
+    "cell": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}], "minItems": 2, "maxItems": 2},
+    "segment": {"type": "array", "prefixItems": [{"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}, {"type": "integer", "minimum": 0}], "minItems": 4, "maxItems": 4},
+    "segments": {"type": "array", "items": {"$ref": "#/$defs/segment"}}
+  }
+}

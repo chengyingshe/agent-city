@@ -45,6 +45,7 @@ func _ready() -> void:
     full_evidence = OS.get_environment("GODOT_FULL_EVIDENCE") == "1"
     tilemap_evidence = OS.get_environment("GODOT_TILEMAP_EVIDENCE") == "1"
     _load_cafe_map()
+    _build_cafe_tile_layers()
     _make_background()
     for i in 5: _spawn_resident(i + 1, i)
     request = HTTPRequest.new()
@@ -149,8 +150,9 @@ func _process(delta: float) -> void:
             var activity_name := "activity.jpg"
             if str(agent.get_meta("prototype", "barista")) == "barista": activity_name = "character-sheet-test.jpg"
             var activity_texture := load(PROTOTYPE_ROOT + str(agent.get_meta("prototype", "barista")) + "/" + activity_name) as Texture2D
-            if activity_texture and idle_sprite.sprite_frames.has_animation("activity"):
-                idle_sprite.animation = "activity"
+            var activity_animation := "sleeping" if activity_state in ["sleeping", "sleep"] else "activity"
+            if activity_texture and idle_sprite.sprite_frames.has_animation(activity_animation):
+                idle_sprite.animation = activity_animation
                 idle_sprite.play()
             else:
                 idle_sprite.pause()
@@ -211,6 +213,71 @@ func _load_cafe_map() -> void:
     cafe_astar.update()
     for cell in cafe_collision.keys(): cafe_astar.set_point_solid(cell, true)
     cafe_map_valid = true
+
+func _build_cafe_tile_layers() -> void:
+    if not cafe_map_valid: return
+    var tile_size := int(cafe_map.get("tile_size", 32))
+    var palette := Image.create(tile_size * 4, tile_size, false, Image.FORMAT_RGBA8)
+    for y in tile_size:
+        for x in tile_size:
+            palette.set_pixel(x, y, Color(0.84, 0.67, 0.48, 0.12))
+            palette.set_pixel(tile_size + x, y, Color(0.28, 0.13, 0.10, 0.42))
+            palette.set_pixel(tile_size * 2 + x, y, Color(0.12, 0.36, 0.20, 0.48))
+            palette.set_pixel(tile_size * 3 + x, y, Color(0.75, 0.16, 0.10, 0.62))
+    var texture := ImageTexture.create_from_image(palette)
+    var tileset := TileSet.new()
+    tileset.tile_size = Vector2i(tile_size, tile_size)
+    var source := TileSetAtlasSource.new()
+    source.texture = texture
+    source.texture_region_size = Vector2i(tile_size, tile_size)
+    for column in 4: source.create_tile(Vector2i(column, 0))
+    tileset.add_source(source, 0)
+    _add_tile_layer("CafeGround", 0, tileset, 0)
+    _add_tile_layer("CafeWalls", 1, tileset, 1)
+    _add_tile_layer("CafeFurniture", 2, tileset, 2)
+    _add_tile_layer("CafeCollision", 3, tileset, 3)
+    for y in int(cafe_map.get("height", 24)):
+        for x in int(cafe_map.get("width", 36)):
+            get_node("CafeGround").set_cell(Vector2i(x, y), 0, Vector2i(0, 0))
+    for cell in _segment_cells(cafe_map.get("layers", {}).get("walls", [])):
+        get_node("CafeWalls").set_cell(cell, 0, Vector2i(1, 0))
+    for cell_data in cafe_map.get("layers", {}).get("furniture", []):
+        get_node("CafeFurniture").set_cell(Vector2i(cell_data[0], cell_data[1]), 0, Vector2i(2, 0))
+    for cell in cafe_collision.keys(): get_node("CafeCollision").set_cell(cell, 0, Vector2i(3, 0))
+    _build_cafe_collision_bodies(tile_size)
+
+func _add_tile_layer(node_name: String, layer_z: int, tileset: TileSet, tile_column: int) -> void:
+    var layer := TileMapLayer.new()
+    layer.name = node_name
+    layer.tile_set = tileset
+    layer.z_index = -50 + layer_z * 5
+    add_child(layer)
+
+func _segment_cells(segments: Array) -> Array:
+    var cells: Array = []
+    for segment in segments:
+        if segment.size() != 4: continue
+        for y in range(min(int(segment[1]), int(segment[3])), max(int(segment[1]), int(segment[3])) + 1):
+            for x in range(min(int(segment[0]), int(segment[2])), max(int(segment[0]), int(segment[2])) + 1):
+                cells.append(Vector2i(x, y))
+    return cells
+
+func _build_cafe_collision_bodies(tile_size: int) -> void:
+    var root := Node2D.new()
+    root.name = "CafeCollisionBodies"
+    root.z_index = -10
+    add_child(root)
+    for cell in cafe_collision.keys():
+        var body := StaticBody2D.new()
+        body.position = (Vector2(cell) + Vector2(0.5, 0.5)) * tile_size
+        body.collision_layer = 1
+        body.collision_mask = 1
+        var shape := CollisionShape2D.new()
+        var rectangle := RectangleShape2D.new()
+        rectangle.size = Vector2(tile_size, tile_size)
+        shape.shape = rectangle
+        body.add_child(shape)
+        root.add_child(body)
 
 func _validate_cafe_routes() -> void:
     cafe_path_lengths.clear()
@@ -343,6 +410,13 @@ func _make_frames(prototype: String = "barista") -> SpriteFrames:
             activity_atlas.atlas = activity_texture
             activity_atlas.region = Rect2((frame % 3) * activity_cell.x, (frame / 3) * activity_cell.y, activity_cell.x, activity_cell.y)
             frames.add_frame("activity", activity_atlas, 1.0)
+        frames.add_animation("sleeping")
+        frames.set_animation_speed("sleeping", 1.0)
+        frames.set_animation_loop("sleeping", true)
+        var sleeping_atlas := AtlasTexture.new()
+        sleeping_atlas.atlas = activity_texture
+        sleeping_atlas.region = Rect2((5 % 3) * activity_cell.x, (5 / 3) * activity_cell.y, activity_cell.x, activity_cell.y)
+        frames.add_frame("sleeping", sleeping_atlas, 1.0)
     return frames
 
 func _finish_capture_run() -> void:

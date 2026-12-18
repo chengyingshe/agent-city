@@ -1,0 +1,13 @@
+Godot 4.4 verification
+Date: 2026-12-18 Asia/Shanghai
+
+Checked executable locations:
+- /Users/shechengying/Applications/Godot.app/Contents/MacOS/Godot
+
+Observed version:
+- Godot Engine v4.3.stable.official.77dcf97d8
+
+Result:
+- Godot 4.4 was not available in the checked application locations.
+- The requested 4.4 runtime has not been claimed or substituted.
+- Current TileMapLayer and AStar runtime checks were executed with the installed 4.3 binary only and must remain marked as 4.3 evidence until a real 4.4 binary is available.
