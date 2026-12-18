@@ -3,9 +3,9 @@ extends Node2D
 const API_URL := "http://127.0.0.1:8000/snapshot"
 const VIEW_SIZE := Vector2(1152, 768)
 const SPOTS := {
-    "cafe.tables.1": Vector2(0.23, 0.57), "cafe.tables.2": Vector2(0.43, 0.64),
-    "cafe.tables.3": Vector2(0.62, 0.59), "cafe.tables.4": Vector2(0.78, 0.55),
-    "cafe.terrace.5": Vector2(0.86, 0.72)
+    "cafe.tables.1": Vector2(0.23, 0.57), "cafe.terrace.2": Vector2(0.43, 0.64),
+    "cafe.tables.3": Vector2(0.62, 0.59), "cafe.terrace.4": Vector2(0.78, 0.55),
+    "cafe.tables.5": Vector2(0.23, 0.82)
 }
 const SCENE_IDS := ["home", "school", "company", "gym", "bar", "hospital", "factory", "cafe", "park", "supermarket", "library", "station"]
 const SCENE_NAMES := {"home":"住宅", "school":"学校", "company":"公司", "gym":"健身房", "bar":"酒吧", "hospital":"医院", "factory":"工厂", "cafe":"咖啡馆", "park":"公园", "supermarket":"超市", "library":"图书馆", "station":"车站"}
@@ -260,8 +260,11 @@ func _route_for(agent: Node2D, destination: Vector2) -> Array:
 func _spawn_resident(id: int, index: int) -> void:
     var body := Node2D.new()
     body.name = "Resident_%02d" % id
-    body.position = SPOTS.values()[index % SPOTS.size()] * VIEW_SIZE
-    body.set_meta("target", SPOTS.values()[(index + 1) % SPOTS.size()] * VIEW_SIZE)
+    var spot_ids: Array = SPOTS.keys()
+    var initial_spot: String = spot_ids[index % spot_ids.size()]
+    var next_spot: String = spot_ids[(index + 1) % spot_ids.size()]
+    body.position = _spot_position(initial_spot)
+    body.set_meta("target", _spot_position(next_spot))
     body.set_meta("route", [])
     body.set_meta("direction", "south")
     add_child(body)
@@ -292,6 +295,12 @@ func _spawn_resident(id: int, index: int) -> void:
     animated.material = _magenta_key_material()
     body.add_child(animated)
     agents.append(body)
+
+func _spot_position(spot_id: String) -> Vector2:
+    if cafe_map.get("spots", {}).has(spot_id):
+        var cell: Array = cafe_map["spots"][spot_id]
+        return _map_point(Vector2i(cell[0], cell[1]))
+    return SPOTS.get(spot_id, Vector2(0.5, 0.5)) * VIEW_SIZE
 
 func _magenta_key_material() -> ShaderMaterial:
     var shader := Shader.new()
