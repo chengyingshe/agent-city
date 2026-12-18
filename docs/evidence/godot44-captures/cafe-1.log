@@ -1,0 +1,24 @@
+Godot Engine v4.4.stable.official.4c311cbee - https://godotengine.org
+
+Movie Maker mode enabled, recording movie at 2 FPS...
+CAFE_TILEMAP_DIAGNOSTIC map_valid=true collision_cells=158 routes={ "cafe.tables.1->cafe.terrace.2": 8, "cafe.terrace.2->cafe.tables.3": 15, "cafe.tables.3->cafe.terrace.4": 14, "cafe.terrace.4->cafe.tables.5": 28, "cafe.tables.5->cafe.tables.1": 14 }
+[1;31mERROR:[0;91m Parameter "t" is null.
+[0;90m   at: texture_2d_get (servers/rendering/dummy/storage/texture_storage.h:107)[0m
+
+================================================================
+handle_crash: Program crashed with signal 11
+Engine version: Godot Engine v4.4.stable.official (4c311cbee68c0b66ff8ebb8b0defdd9979dd2a41)
+Dumping the backtrace. Please include this when reporting the bug to the project developer.
+[1] 1   libsystem_platform.dylib            0x000000018ff3e144 _sigtramp + 56
+[2] RefCounted::init_ref() (in Godot) + 20
+[3] RefCounted::init_ref() (in Godot) + 20
+[4] Image::save_png_to_buffer() const (in Godot) + 40
+[5] MovieWriterPNGWAV::write_frame(Ref<Image> const&, int const*) (in Godot) + 48
+[6] MovieWriter::add_frame() (in Godot) + 1436
+[7] Main::iteration() (in Godot) + 1732
+[8] OS_MacOS::run() (in Godot) + 168
+[9] main (in Godot) + 388
+[10] 10  dyld                                0x000000018aea0d7c start + 6652
+-- END OF BACKTRACE --
+================================================================
+exit_code=134

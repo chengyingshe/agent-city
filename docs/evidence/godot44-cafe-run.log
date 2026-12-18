@@ -1,0 +1,5 @@
+Godot Engine v4.4.stable.official.4c311cbee - https://godotengine.org
+
+CAFE_TILEMAP_DIAGNOSTIC map_valid=true collision_cells=158 routes={ "cafe.tables.1->cafe.terrace.2": 8, "cafe.terrace.2->cafe.tables.3": 15, "cafe.tables.3->cafe.terrace.4": 14, "cafe.terrace.4->cafe.tables.5": 28, "cafe.tables.5->cafe.tables.1": 14 }
+import_exit_code=0
+run_exit_code=0

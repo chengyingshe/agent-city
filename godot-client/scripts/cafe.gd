@@ -512,8 +512,16 @@ func _capture_viewport(file_name: String) -> void:
             if activity_sprite.sprite_frames.has_animation("activity"):
                 activity_sprite.animation = "activity"
                 activity_sprite.play()
-    var image := get_viewport().get_texture().get_image()
+    var viewport_texture := get_viewport().get_texture()
+    if viewport_texture == null:
+        push_error("viewport capture unavailable: texture is null for " + file_name)
+        return
+    var image := viewport_texture.get_image()
+    if image == null:
+        push_error("viewport capture unavailable: image is null for " + file_name)
+        return
     var destination := ProjectSettings.globalize_path("res://../docs/evidence/" + file_name)
-    image.save_png(destination)
+    var save_status := image.save_png(destination)
+    print("CAFE_VIEWPORT_CAPTURE file=%s status=%s size=%sx%s" % [file_name, str(save_status), str(image.get_width()), str(image.get_height())])
     if not using_fixture:
         image.save_png(ProjectSettings.globalize_path("res://../docs/evidence/godot-cafe-live-snapshot.png"))
