@@ -25,7 +25,7 @@ def test_l1_and_l2_parse_openai_compatible_payload(monkeypatch):
 
     captured = []
     def fake_urlopen(req, timeout):
-        captured.append((req.full_url, req.get_header('Authorization'), timeout, json.loads(req.data)))
+        captured.append((req.full_url, req.get_header('Authorization'), req.get_header('User-agent'), timeout, json.loads(req.data)))
         return Response(responses.pop(0))
 
     monkeypatch.setattr('city.llm_provider.request.urlopen', fake_urlopen)
@@ -36,7 +36,9 @@ def test_l1_and_l2_parse_openai_compatible_payload(monkeypatch):
     assert provider.calls == 2
     assert captured[0][0].endswith('/chat/completions')
     assert captured[0][1] == 'Bearer secret'
-    assert captured[0][3]['model'] == 'city-model'
+    assert captured[0][2] == 'agent-city/1.0'
+    assert captured[0][3] == 240.0
+    assert captured[0][4]['model'] == 'city-model'
 
 
 def test_invalid_timeout_env_falls_back_to_safe_default(monkeypatch):

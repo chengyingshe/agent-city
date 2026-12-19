@@ -12,7 +12,7 @@ class DialogueLimits:
     max_turns: int = 6
     cooldown_ticks: int = 12
     max_chars: int = 400
-    timeout_seconds: float = 2.0
+    timeout_seconds: float = 60.0
     prompt_chars: int = 800
 
     def __post_init__(self):
@@ -20,7 +20,7 @@ class DialogueLimits:
                                (self.max_chars, 400), (self.prompt_chars, 800)):
             if type(value) is not int or not 1 <= value <= ceiling:
                 raise ValueError('invalid L2 limit')
-        if not 0 < self.timeout_seconds <= 2 or self.cooldown_ticks < 12:
+        if not 0 < self.timeout_seconds <= 120 or self.cooldown_ticks < 12:
             raise ValueError('invalid L2 timing')
 
 

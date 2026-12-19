@@ -38,7 +38,37 @@ def validate(slots, places):
     return clean
 
 
-def cohorts(people):
+def repair_slots(raw_slots, original_slots, places):
+    """Repair common model omissions while preserving the deterministic skeleton."""
+    if not isinstance(raw_slots, list):
+        return validate(original_slots, places)
+    repaired = []
+    cursor = 0
+    for index, original in enumerate(original_slots):
+        candidate = raw_slots[index] if index < len(raw_slots) and isinstance(raw_slots[index], dict) else {}
+        if 'end' in candidate and (not isinstance(candidate['end'], int) or candidate['end'] <= cursor or candidate['end'] > 1440 or candidate['end'] % 5):
+            raise ValueError('invalid-explicit-slot')
+        start = candidate.get('start', cursor)
+        end = candidate.get('end', original.get('end', cursor))
+        if not isinstance(start, int) or start != cursor:
+            start = cursor
+        if not isinstance(end, int) or end <= start or end > 1440 or end % 5:
+            end = original.get('end', start + 5)
+        end = max(start + 5, min(1440, end - end % 5))
+        if end <= start:
+            end = min(1440, start + 5)
+        repaired.append(dict(start=start, end=end,
+                             place=candidate.get('place', original.get('place')),
+                             activity=candidate.get('activity', original.get('activity'))))
+        cursor = end
+        if cursor >= 1440:
+            break
+    if not repaired or repaired[-1]['end'] != 1440:
+        return validate(original_slots, places)
+    return validate(repaired, places)
+
+
+def cohorts(people, max_group_size=10):
     buckets = {'school': {}, 'company': {}, 'household': {}}
     for h in people:
         key = h.work_place if h.work_place in ('school', 'company') else 'household'
@@ -47,7 +77,7 @@ def cohorts(people):
     for key, residents in buckets.items():
         batch = []
         for unit in residents.values():
-            if batch and len(batch) + len(unit) > 30:
+            if batch and len(batch) + len(unit) > max_group_size:
                 yield key, batch
                 batch = []
             batch.extend(unit)
@@ -56,8 +86,8 @@ def cohorts(people):
 
 
 class Batches:
-    def __init__(self, provider, *, limit=6, timeout=2):
-        if type(limit) is not int or not 0 <= limit <= 6 or not timeout > 0:
+    def __init__(self, provider, *, limit=16, timeout=300):
+        if type(limit) is not int or not 0 <= limit <= 24 or not timeout > 0:
             raise ValueError('invalid batch budget or timeout')
         self.provider, self.limit, self.timeout = provider, limit, timeout
 
@@ -77,46 +107,55 @@ class Batches:
         # Reserve the pass before yielding so concurrent workers cannot double-spend.
         sim._batch_day = day
         versions = {h.id: h.plan_version for h in people}
-        for category, members in cohorts(people):
+        groups = list(cohorts(people, max_group_size=10))
+        stats['batches'] = len(groups)
+        for category, members in groups:
             stats['groups'].append(dict(category=category, size=len(members)))
-            stats['batches'] += 1
-            if sim.tick_no != tick:
-                reason = 'stale'
-            elif stats['calls'] >= self.limit:
-                reason = 'budget'
-            else:
+
+        semaphore = asyncio.Semaphore(6)
+        async def process(index, category, members):
+            async with semaphore:
                 started = perf_counter()
+                if sim.tick_no != tick:
+                    return index, category, members, 'stale', None
+                if index >= self.limit:
+                    return index, category, members, 'budget', None
+                stats['calls'] += 1
                 group = [dict(id=h.id, name=h.name, category=category, household=h.home,
                               workplace=h.work_place, persona=dict(occupation=h.occupation, age=h.age, traits=h.traits),
                               needs=dict(h.needs), relations=dict(h.relations), version=versions[h.id],
                               slots=[dict(s) for s in h.schedule]) for h in members]
-                stats['calls'] += 1
                 try:
                     raw = await asyncio.wait_for(self._generate(group, day), self.timeout)
+                    if type(raw) is not dict or any(type(k) is not int for k in raw) or set(raw) != {h.id for h in members}:
+                        raise ValueError
+                    plans = {k: repair_slots(v, next(h.schedule for h in members if h.id == k), sim.domain.places)
+                             for k, v in raw.items()}
+                    if sim.tick_no != tick or any(h.plan_version != versions[h.id] for h in members):
+                        raise RuntimeError('stale')
+                    return index, category, members, None, dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='planned', latency_ms=round((perf_counter()-started)*1000, 3), plans=plans)
                 except asyncio.TimeoutError:
                     reason = 'timeout'
+                except RuntimeError as exc:
+                    reason = 'stale' if str(exc) == 'stale' else 'provider'
+                except (ValueError, TypeError):
+                    reason = 'invalid'
                 except Exception:
                     reason = 'provider'
-                else:
-                    try:
-                        if (type(raw) is not dict or any(type(k) is not int for k in raw)
-                                or set(raw) != {h.id for h in members}):
-                            raise ValueError
-                        plans = {k: validate(v, sim.domain.places) for k, v in raw.items()}
-                    except (ValueError, TypeError):
-                        reason = 'invalid'
-                    else:
-                        if sim.tick_no == tick and all(h.plan_version == versions[h.id] for h in members):
-                            for h in members:
-                                h.plan_version += 1
-                                h.next_plan = dict(day=day, version=h.plan_version, slots=plans[h.id])
-                            stats['planned'] += len(members)
-                            stats['audit'].append(dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='planned', latency_ms=round((perf_counter()-started)*1000, 3)))
-                            continue
-                        reason = 'stale'
-            stats['fallbacks'] += 1
-            stats['reasons'][reason] = stats['reasons'].get(reason, 0) + 1
-            stats['audit'].append(dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='fallback', reason=reason, latency_ms=round((perf_counter()-started)*1000, 3) if 'started' in locals() else 0))
-            sim.events.append(dict(type='cognition_fallback', tick=sim.tick_no, day=day,
-                                   batch=stats['batches'], reason=reason, agent_ids=[h.id for h in members]))
+                return index, category, members, reason, dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='fallback', reason=reason, latency_ms=round((perf_counter()-started)*1000, 3))
+
+        results = await asyncio.gather(*(process(i, category, members) for i, (category, members) in enumerate(groups)))
+        for index, category, members, reason, audit in results:
+            if reason is None:
+                for h in members:
+                    h.plan_version += 1
+                    h.next_plan = dict(day=day, version=h.plan_version, slots=audit['plans'][h.id])
+                stats['planned'] += len(members)
+            else:
+                stats['fallbacks'] += 1
+                stats['reasons'][reason] = stats['reasons'].get(reason, 0) + 1
+                sim.events.append(dict(type='cognition_fallback', tick=sim.tick_no, day=day,
+                                       batch=index, reason=reason, agent_ids=[h.id for h in members]))
+            if audit:
+                stats['audit'].append({k: v for k, v in audit.items() if k != 'plans'})
         return stats

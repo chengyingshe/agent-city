@@ -37,15 +37,16 @@ def test_batch_boundaries():
 
     sim = CitySimulation(42, 120)
     sim._loop.run_until_complete(Batches(Recording()).run(sim))
-    assert groups == [({'school'}, 30), ({'company'}, 30), ({'company'}, 30), ({'factory'}, 30)]
+    assert len(groups) == 12
+    assert all(size <= 10 for _, size in groups)
 
 
 def test_daily_budget_and_duplicate_run():
     sim = CitySimulation(42, 120)
     run = sim._loop.run_until_complete
-    assert run(Batches(DemoProvider(), limit=1).run(sim))['reasons'] == {'budget': 3}
+    assert run(Batches(DemoProvider(), limit=1).run(sim))['reasons'] == {'budget': 11}
     assert run(Batches(DemoProvider()).run(sim))['calls'] == 0
-    assert sum(h.plan_version for h in sim.humans) == 30
+    assert sum(h.plan_version for h in sim.humans) == 10
     sim.tick_no = 288
     assert run(Batches(DemoProvider()).run(sim))['planned'] == 120
     assert all(h.next_plan['day'] == 1 for h in sim.humans)
@@ -69,3 +70,13 @@ def test_invalid_stale_and_timeout_leave_whole_batch_unpublished():
         assert sim.events[-1]['type'] == 'cognition_fallback'
         assert all(not getattr(h, 'next_plan', None) for h in sim.humans)
         assert all(h.schedule[0]['end'] != 11 for h in sim.humans)
+
+
+def test_plan_repair_fills_missing_slot_fields():
+    class Partial(DemoProvider):
+        async def generate(self, group, *, day):
+            return {row['id']: [{"start": 0, "end": 1440, "place": "home"}] for row in group}
+    sim = CitySimulation(42, 2)
+    result = sim._loop.run_until_complete(Batches(Partial()).run(sim))
+    assert result['planned'] == 2
+    assert all(h.next_plan['slots'][0]['activity'] == 'sleep' for h in sim.humans)

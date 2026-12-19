@@ -7,7 +7,7 @@ from urllib import request
 
 
 class OpenAICompatibleProvider:
-    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 2.0):
+    def __init__(self, base_url: str, api_key: str, model: str, timeout: float = 240.0):
         self.base_url = base_url.rstrip("/")
         self.api_key = api_key
         self.model = model
@@ -18,11 +18,11 @@ class OpenAICompatibleProvider:
     @classmethod
     def from_env(cls):
         try:
-            timeout = float(os.getenv("CITY_LLM_TIMEOUT", "2"))
+            timeout = float(os.getenv("CITY_LLM_TIMEOUT", "240"))
         except ValueError:
             timeout = 2.0
         return cls(os.getenv("CITY_LLM_BASE_URL", ""), os.getenv("CITY_LLM_API_KEY", ""),
-                   os.getenv("CITY_LLM_MODEL", ""), timeout)
+                   os.getenv("CITY_LLM_MODEL", ""), min(timeout, 300.0))
 
     def status(self):
         return {"enabled": self.enabled, "model": self.model if self.enabled else None}
@@ -35,7 +35,8 @@ class OpenAICompatibleProvider:
                                             {"role": "user", "content": user}]}, ensure_ascii=False).encode()
         req = request.Request(self.base_url + "/chat/completions", data=payload,
                               headers={"Authorization": "Bearer " + self.api_key,
-                                       "Content-Type": "application/json"}, method="POST")
+                                       "Content-Type": "application/json",
+                                       "User-Agent": "agent-city/1.0"}, method="POST")
         if self.timeout <= 0:
             raise RuntimeError("invalid-llm-timeout")
         with request.urlopen(req, timeout=self.timeout) as response:
@@ -59,10 +60,22 @@ class OpenAICompatibleProvider:
             "你是 Agent City 的日程规划器。只输出 JSON 对象，键为居民数字 id，值为从 0 到 1440 连续覆盖的 slot 数组。每个 slot 只有 start,end,place,activity。",
             f"第{day}天。居民上下文如下，请保留个性、需求和关系的合理性并微调日程：{context}",
         )
-        parsed = json.loads(raw)
+        parsed = json.loads(self._strip_json_fence(raw))
         if not isinstance(parsed, dict):
             raise ValueError("invalid-plan-json")
         return {int(k): v for k, v in parsed.items()}
+
+    @staticmethod
+    def _strip_json_fence(text: str) -> str:
+        value = text.strip()
+        if value.startswith("```"):
+            lines = value.splitlines()
+            if lines and lines[0].lstrip().startswith("```"):
+                lines = lines[1:]
+            if lines and lines[-1].strip() == "```":
+                lines = lines[:-1]
+            value = "\n".join(lines).strip()
+        return value
 
     def respond(self, prompt, context):
         people = context.get("people", context.get("agent_ids", []))
@@ -72,5 +85,5 @@ class OpenAICompatibleProvider:
                         "max_chars": context["max_chars"]}, ensure_ascii=False),
             temperature=0.7,
         )
-        parsed = json.loads(raw)
+        parsed = json.loads(self._strip_json_fence(raw))
         return parsed if isinstance(parsed, list) else parsed.get("lines", [])

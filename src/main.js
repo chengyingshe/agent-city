@@ -5,6 +5,7 @@ const names = { home:'社区住宅',school:'青禾学校',company:'星河公司'
 const needs = {energy:'精力',hunger:'饥饿',fun:'娱乐',social:'社交',health:'健康',money:'资金'};
 const labels = { sleep:'睡眠', eat:'用餐', work:'工作', study:'学习', care:'就诊', exercise:'锻炼', social:'社交', commute:'通勤', visit:'到访', encounter:'相遇', chat:'交谈', queue:'排队', cognition_fallback:'认知降级' };
 const label = value => esc(labels[value] ?? value);
+const prototypeFor = occupation => ({student:'student',teacher:'teacher',engineer:'engineer',doctor:'doctor',bartender:'bartender',operator:'factory-worker',technician:'factory-worker',designer:'office-worker',accountant:'clerk',sales:'clerk'}[occupation] || 'senior');
 const $ = id => document.getElementById(id);
 let city, journal, places, selected, resident, running=false, speed=1, busy=false;
 document.title='Agent City · 城市观察台';
@@ -33,7 +34,11 @@ function scene() {
     if(!pin){
       pin=document.createElement('button');
       pin.className='avatar'; pin.id=key; pin.dataset.agent=agent.id;
-       pin.textContent=agent.id; pin.title=`${agent.name} · ${label(agent.currently || 'visit')}`;
+       pin.textContent=''; pin.title=`${agent.name} · ${label(agent.currently || 'visit')}`;
+       const prototype=prototypeFor(agent.persona?.occupation);
+       pin.style.backgroundImage=`url('/assets/characters/${prototype}/${agent.currently === 'sleeping' ? 'activity' : 'walk-s'}.jpg')`;
+       pin.style.backgroundSize='300% 300%';
+       pin.style.backgroundPosition=`${(agent.id%3)*50}% ${Math.floor(agent.id%9/3)*50}%`;
       $('map').append(pin);
     }
     const columns=Math.ceil(Math.sqrt(spot.people.length));
