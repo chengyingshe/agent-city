@@ -1,0 +1,2 @@
+Browser viewport checks were attempted against Vite at http://127.0.0.1:4173.
+The local API dependency was unavailable because uvicorn is not installed in this environment, so /snapshot returned HTTP 404. No online data screenshot is claimed.
