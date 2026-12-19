@@ -14,7 +14,10 @@ def create_app(simulation=None):
         sim.invite = Invite()
     llm = OpenAICompatibleProvider.from_env()
     planner = Batches(llm if llm.enabled else Planner())
-    dialogue = DialogueService(sim, llm if llm.enabled else Speaker(), focus_ids={1, 2})
+    dialogue = DialogueService(sim, llm if llm.enabled else Speaker(), focus_ids=set(range(1, 13)))
+    dialogue_pairs = [(1, 2, '早餐后的安排'), (3, 4, '午间工作和学习'),
+                      (5, 6, '下班后的去处'), (7, 8, '周末的锻炼计划'),
+                      (9, 10, '医院门口的近况'), (11, 12, '今晚要不要去酒吧')]
     app = FastAPI(title='Agent City')
     gate = asyncio.Lock()
     daily = {}
@@ -71,8 +74,10 @@ def create_app(simulation=None):
                     daily[day] = result['calls']
                     sim.events.append(dict(type='cognition_audit', level='L1', tick=sim.tick_no, audit=result['audit'], planned=result['planned'], fallbacks=result['fallbacks']))
                 await sim.harness.tick()
-                if offset == 72 and len(sim.humans)>=2:
-                    dialogue.start_dialogue(1, 2, '今天的早餐')
+                if offset in (48, 72, 96, 120):
+                    pair = dialogue_pairs[(offset // 24 - 2) % len(dialogue_pairs)]
+                    if max(pair[:2]) <= len(sim.humans):
+                        dialogue.start_dialogue(pair[0], pair[1], pair[2], turns=2)
                 await asyncio.sleep(0)
             return view()
 

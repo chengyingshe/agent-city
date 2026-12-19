@@ -53,6 +53,7 @@ function scene() {
      if(!bubble){ bubble=document.createElement('span'); bubble.id=`${key}-bubble`; bubble.className='speech'; $('map').append(bubble); }
      bubble.textContent=(city.conversations||[]).filter(c=>c.agent_id===agent.id||c.sender===agent.id).slice(-1)[0]?.text || label(agent.currently || 'visit');
      bubble.style.left=pin.style.left; bubble.style.top=pin.style.top;
+     bubble.style.transform=`translate(-50%, calc(-190% - ${index * 18}px))`;
   });
    for(const pin of document.querySelectorAll('.avatar')) if(!present.has(pin.id)){ pin.remove(); document.getElementById(`${pin.id}-bubble`)?.remove(); }
   $('queue').innerHTML=`排队 ${place.queue.length} 人 `+place.queue.map(a=>`<button data-agent="${esc(a.id)}">${esc(a.name)}</button>`).join('');
@@ -65,7 +66,7 @@ function profile() {
   <button data-place="${esc(a.place)}">${esc(names[a.place] || a.place)} ↗</button> ${a.spot?label(a.currently):'排队'}
    ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
    <h3>记忆摘要</h3><p>${(a.memory_summary||[]).map(esc).join(' · ') || '暂无记忆摘要'}</p>
-   <h3>关系</h3><p>${esc(JSON.stringify(a.relations||{}))}</p>
+   <h3>关系</h3><div class="relations">${Object.entries(a.relations||{}).map(([id,value])=>`<span>居民 ${esc(id)} · ${Number(value).toFixed(2)}</span>`).join('') || '<em>暂无关系记录</em>'}</div>
    <h3>今日计划 <small>v${esc(a.plan_version||0)}</small></h3><div class="schedule">${(a.schedule||[]).slice(0,8).map(s=>`<span>${time(s.start)} ${label(s.activity)} · ${esc(names[s.place]||s.place)}</span>`).join('')}</div>
    <h3>最近对话</h3><p>${(city.conversations||[]).filter(c=>c.agent_id===a.id||c.sender===a.id).slice(-3).map(c=>esc(c.text||c.content||c.description||'')).join(' · ') || '暂无对话记录'}</p>
   <details ${$('profile').querySelector('details')?.open?'open':''}><summary>日程安排</summary>${a.schedule.map(s=>`<p>${time(s.start)} – ${time(s.end)}　${label(s.activity)} · ${esc(names[s.place]||s.place)}</p>`).join('')}</details>`;
