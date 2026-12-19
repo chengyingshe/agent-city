@@ -80,3 +80,13 @@ def test_plan_repair_fills_missing_slot_fields():
     result = sim._loop.run_until_complete(Batches(Partial()).run(sim))
     assert result['planned'] == 2
     assert all(h.next_plan['slots'][0]['activity'] == 'sleep' for h in sim.humans)
+
+
+def test_missing_agent_key_uses_original_schedule():
+    class Missing(DemoProvider):
+        async def generate(self, group, *, day):
+            return {group[0]['id']: group[0]['slots']}
+    sim = CitySimulation(42, 2)
+    result = sim._loop.run_until_complete(Batches(Missing()).run(sim))
+    assert result['planned'] == 2
+    assert all(h.plan_version == 1 for h in sim.humans)

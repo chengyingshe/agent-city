@@ -127,10 +127,15 @@ class Batches:
                               slots=[dict(s) for s in h.schedule]) for h in members]
                 try:
                     raw = await asyncio.wait_for(self._generate(group, day), self.timeout)
-                    if type(raw) is not dict or any(type(k) is not int for k in raw) or set(raw) != {h.id for h in members}:
+                    if type(raw) is not dict or any(type(k) is not int for k in raw):
                         raise ValueError
-                    plans = {k: repair_slots(v, next(h.schedule for h in members if h.id == k), sim.domain.places)
-                             for k, v in raw.items()}
+                    member_by_id = {h.id: h for h in members}
+                    if any(key not in member_by_id for key in raw):
+                        raise ValueError
+                    # A model may omit a member key. Preserve that resident's
+                    # deterministic schedule and repair the rest as a batch.
+                    plans = {h.id: repair_slots(raw.get(h.id, h.schedule), h.schedule, sim.domain.places)
+                             for h in members}
                     if sim.tick_no != tick or any(h.plan_version != versions[h.id] for h in members):
                         raise RuntimeError('stale')
                     return index, category, members, None, dict(category=category, agents=len(members), provider=type(self.provider).__name__, status='planned', latency_ms=round((perf_counter()-started)*1000, 3), plans=plans)
