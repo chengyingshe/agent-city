@@ -5,10 +5,11 @@ const names = { home:'社区住宅',school:'青禾学校',company:'星河公司'
 const needs = {energy:'精力',hunger:'饥饿',fun:'娱乐',social:'社交',health:'健康',money:'资金'};
 const labels = { sleep:'睡眠', sleeping:'睡眠', eat:'用餐', work:'工作', study:'学习', care:'就诊', exercise:'锻炼', social:'社交', commute:'通勤', visit:'到访', encounter:'相遇', chat:'交谈', queue:'排队', shop:'购物', relax:'休息', cognition_fallback:'认知降级' };
 const occupations = {student:'学生',teacher:'教师',engineer:'工程师',doctor:'医生',bartender:'调酒师',operator:'生产操作员',technician:'技术员',designer:'设计师',accountant:'会计',sales:'销售',clerk:'店员'};
+const traitLabels = {curious:'好奇',social:'外向',steady:'稳重',kind:'友善',focused:'专注',creative:'有创造力'};
 const label = value => esc(labels[value] ?? value);
 const prototypeFor = occupation => ({student:'student',teacher:'teacher',engineer:'engineer',doctor:'doctor',bartender:'bartender',operator:'factory-worker',technician:'factory-worker',designer:'office-worker',accountant:'clerk',sales:'clerk'}[occupation] || 'senior');
 const $ = id => document.getElementById(id);
-let city, journal, places, selected, resident, running=false, speed=1, busy=false;
+let city, journal, places, selected, resident, running=false, speed=1, busy=false, eventFilter='all';
 document.title='Agent City · 城市观察台';
 $('app').innerHTML=`
 <header><h1><i>AC</i> 城市观察台</h1><span id="status" role="status">连接中…</span></header>
@@ -27,8 +28,11 @@ function scene() {
   $('map').style.backgroundImage=`linear-gradient(90deg,#07131bcc,#07131a22),url('/assets/maps/${selected}-map-v2.jpg')`;
   $('map').style.backgroundSize='cover';
    $('spots').innerHTML=place.spots.filter((s,i)=>i%2===0 || s.people.length>0).map(s=>`<span style="left:${100*s.x}%;top:${100*s.y}%" title="${esc(s.id)}">${s.people.length}/${s.capacity}</span>`).join('');
-  const present = new Set();
-  for(const spot of place.spots) spot.people.forEach((agent,index)=>{
+   const present = new Set();
+   const activeClusters = new Set();
+   for(const spot of place.spots) {
+     const visiblePeople=spot.people.length>8 ? spot.people.slice(0,7) : spot.people;
+     visiblePeople.forEach((agent,index)=>{
     const key='avatar-'+agent.id;
     present.add(key);
     let pin=$(key);
@@ -55,21 +59,34 @@ function scene() {
      bubble.textContent=conversationFor(agent.id)?.text || label(agent.currently || 'visit');
      bubble.style.left=pin.style.left; bubble.style.top=pin.style.top;
      bubble.style.transform=`translate(-50%, calc(-190% - ${index * 18}px))`;
-  });
+     });
+     if(spot.people.length>visiblePeople.length){
+       const clusterId=`cluster-${selected}-${spot.id}`;
+       activeClusters.add(clusterId);
+       let cluster=document.getElementById(clusterId);
+       if(!cluster){ cluster=document.createElement('button'); cluster.id=clusterId; cluster.className='cluster'; cluster.type='button'; $('map').append(cluster); }
+       cluster.textContent=`+${spot.people.length-visiblePeople.length}`;
+       cluster.title=`${spot.people.length-visiblePeople.length} 位居民已聚合`;
+       cluster.style.left=`${spot.x*100}%`; cluster.style.top=`calc(${spot.y*100}% + 24px)`;
+     }
+   }
    for(const pin of document.querySelectorAll('.avatar')) if(!present.has(pin.id)){ pin.remove(); document.getElementById(`${pin.id}-bubble`)?.remove(); }
+   for(const cluster of document.querySelectorAll('.cluster')) if(!activeClusters.has(cluster.id)) cluster.remove();
   $('queue').innerHTML=`排队 ${place.queue.length} 人 `+place.queue.map(a=>`<button data-agent="${esc(a.id)}">${esc(a.name)}</button>`).join('');
 }
 function profile() {
   const a=city.agents.find(a=>a.id===resident);
   if(!a) return;
   $('residents').value=a.id;
-   $('profile').innerHTML=`<p><strong>${esc(a.name)}</strong> · ${esc(occupations[a.persona.occupation] || a.persona.occupation)} · ${esc(a.persona.age)} 岁</p><p class="traits">${(a.persona.traits||[]).map(t=>`<span>${esc(t)}</span>`).join('')}</p>
+   const dialogues=dialoguesFor(a.id);
+   const relations=relationRows(a.id);
+   $('profile').innerHTML=`<p><strong>${esc(a.name)}</strong> · ${esc(occupations[a.persona.occupation] || a.persona.occupation)} · ${esc(a.persona.age)} 岁</p><p class="traits">${(a.persona.traits||[]).map(t=>`<span>${esc(traitLabels[t] || t)}</span>`).join('') || '<em>暂无特征记录</em>'}</p>
   <button data-place="${esc(a.place)}">${esc(names[a.place] || a.place)} ↗</button> ${a.spot?label(a.currently):'排队'}
    ${Object.entries(a.needs).map(([k,v])=>`<div class="need">${esc(needs[k] || k)}<meter min="0" max="100" value="${Number(v)}"></meter>${Number(v).toFixed(1)}</div>`).join('')}
     <h3>记忆摘要</h3><div class="memory-list">${(a.memory_summary||[]).map(m=>`<p>${esc(m)}</p>`).join('') || '<em>暂无记忆摘要</em>'}</div>
-   <h3>关系</h3><div class="relations">${Object.entries(a.relations||{}).map(([id,value])=>`<span>居民 ${esc(id)} · ${Number(value).toFixed(2)}</span>`).join('') || '<em>暂无关系记录</em>'}</div>
+    <h3>关系</h3><div class="relations">${relations.map(({id,value,count})=>`<span>居民 ${esc(id)} · ${Number(value).toFixed(2)}${count?` · ${count} 次对话`:''}</span>`).join('') || '<em>暂无关系记录</em>'}</div>
    <h3>今日计划 <small>v${esc(a.plan_version||0)}</small></h3><div class="schedule">${(a.schedule||[]).slice(0,8).map(s=>`<span>${time(s.start)} ${label(s.activity)} · ${esc(names[s.place]||s.place)}</span>`).join('')}</div>
-   <h3>最近对话</h3><div class="memory-list">${(city.conversations||[]).filter(c=>(c.agent_ids||[]).includes(a.id)).slice(-3).map(c=>`<p>${esc(c.text||c.content||c.description||'')}</p>`).join('') || '<em>暂无对话记录</em>'}</div>
+    <h3>最近对话</h3><div class="memory-list">${dialogues.slice(-3).map(c=>`<p>${esc(c.text||c.content||c.description||'')}</p>`).join('') || '<em>暂无对话记录</em>'}</div>
   <details ${$('profile').querySelector('details')?.open?'open':''}><summary>日程安排</summary>${a.schedule.map(s=>`<p>${time(s.start)} – ${time(s.end)}　${label(s.activity)} · ${esc(names[s.place]||s.place)}</p>`).join('')}</details>`;
 }
 function render() {
@@ -90,12 +107,26 @@ function render() {
   profile(); scene();
    $('metrics').innerHTML=[['L1 批次',m.batches],['降级次数',m.fallbacks],['L2 对话',m.dialogues],['成本单位',m.cost_units],['LLM',city.provider?.enabled?city.provider.model:'Demo fallback']].map(([k,v])=>`<div>${k}<strong>${esc(v)}</strong></div>`).join('');
   $('chains').innerHTML=m.chains.slice().reverse().map(c=>`<div class="row">T${esc(c.tick)} <b>#${esc(c.from)} → #${esc(c.to)}</b> 第 ${esc(c.depth)} 层</div>`).join('') || '暂无邀请传播';
-   const filter=$('eventFilter').value;
-   const filtered=filter==='all'?journal:journal.filter(e=>e.type===filter);
-   $('dialogues').innerHTML=(city.conversations||[]).slice(-8).reverse().map(e=>`<div class="dialogue-item"><b>T${esc(e.tick)} · 对话</b><span>${esc(e.text||e.description||'')}</span></div>`).join('');
+    const filtered=journal.filter(eventMatches);
+    $('dialogues').innerHTML=dialoguesFor().slice(-8).reverse().map(e=>`<div class="dialogue-item"><b>T${esc(e.tick)} · #${esc((e.agent_ids||[]).join(' ↔ #'))}</b><span>${esc(e.text||e.description||'')}</span></div>`).join('') || '<em>暂无对话记录</em>';
    $('events').innerHTML=filtered.slice().reverse().map(e=>`<details><summary>T${esc(e.tick)}　${label(e.type)}　${e.agent_id!=null?'#'+esc(e.agent_id):''} ${esc(names[e.place] || e.place || '')}</summary><p>${esc(e.description||'')}</p><code>${esc(JSON.stringify(e))}</code></details>`).join('') || '暂无事件';
 }
-function conversationFor(id){ return (city?.conversations||[]).filter(c=>(c.agent_ids||[]).includes(id)).slice(-1)[0]; }
+ function dialogueEvents(){ return journal.filter(e=>e.type==='dialogue' || e.level==='L2'); }
+ function dialoguesFor(id){ return dialogueEvents().filter(e=>id==null || (e.agent_ids||[]).includes(id) || e.agent_id===id || e.sender===id); }
+ function conversationFor(id){ return dialoguesFor(id).slice(-1)[0]; }
+ function relationRows(id){
+   const agent=city.agents.find(a=>a.id===id);
+   const rows=new Map(Object.entries(agent?.relations||{}).map(([key,value])=>[Number(key),{id:Number(key),value:Number(value),count:0}]));
+   for(const d of dialoguesFor(id)) for(const other of (d.agent_ids||[])) if(other!==id){ const row=rows.get(other)||{id:other,value:0,count:0}; row.count+=1; row.value=Math.max(row.value,Math.min(1,row.count/5)); rows.set(other,row); }
+   return [...rows.values()].sort((a,b)=>b.value-a.value || b.count-a.count).slice(0,8);
+ }
+ function eventMatches(event){
+   if(eventFilter==='all') return true;
+   if(eventFilter==='dialogue') return event.type==='dialogue' || event.level==='L2';
+   if(eventFilter==='cognition_fallback') return event.type==='cognition_fallback';
+   if(eventFilter==='entry') return event.action==='arrival' || event.type==='arrival' || event.type==='entry';
+   return event.type===eventFilter;
+ }
 function controls(){
    $('play').textContent=running?'Ⅱ 运行中 · 点击暂停':'▶ 开始运行';
   $('play').disabled=!city;
@@ -122,7 +153,7 @@ $('play').onclick=()=>{ running=!running; controls(); };
 $('step').onclick=()=>refresh(1);
 $('skip').onclick=()=>refresh(nextDay(city.clock.tick));
 $('speed').onclick=()=>{ speed=speed===1?10:1; $('speed').textContent=speed+'×'; };
-$('eventFilter').onchange=()=>render();
+ $('eventFilter').onchange=e=>{ eventFilter=e.target.value; render(); };
 refresh();
 setInterval(()=>{ if(running) refresh(speed); },1000);
 setInterval(()=>{ if(!running) refresh(); },4000);
